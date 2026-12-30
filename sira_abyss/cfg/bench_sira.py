@@ -49,6 +49,27 @@ def run_suite(sock, net_path, out_dir, boss_json, buffs_json, cur_json, games, s
         shutil.rmtree(out_dir)
     env = dict(os.environ)
     env.update({
+        "SP_REPO": os.path.join(ROOT, "third_party/Stronghold-Protocol"),
+        "ECON_VERSION": "act3autochess@V3_1_1",
+        "ECON_REAL": "1",
+        "ECON_REAL_PICK": "all",
+        "ECON_PHI": "0",
+        "ECON_SALT": "0",
+        "ECON_NOHUNT": "1",
+        "ECON_PICK_METRIC": "mean",
+        "ECON_REAL_RW": "1",
+        "ECON_COMP": "0",
+        "ECON_DIY": "1",
+        "ECON_DIY_POOL": os.path.join(ROOT, "data/pool/diy_pool.json"),
+        "SH_DIY": os.path.join(ROOT, "engine/diy_v3_1_1.json"),
+        "ECON_DIY_TIERS": "5",
+        "ECON_MORPHFEAT": "1",
+        "ECON_LINEUP14": "1",
+        "ECON_POTENTIAL": "1",
+        "ECON_CULTIVATE": "6=3,*=0",
+        "ECON_GEN_RS": os.path.join(ROOT, "models/placement-v0.2.0.genrs"),
+        "ECON_GEN_MODE": "b",
+        "ECON_MODE": "mode_single_20",
         "SH_BIN": os.path.join(CFG, "sh_env_sira"),
         "SH_TABLES": os.path.join(CFG, "tables_sira_v3_1_1.json"),
         "SH_LOADOUT": os.path.join(CFG, "loadout_sira_v3_1_1.json"),
@@ -75,7 +96,6 @@ def run_suite(sock, net_path, out_dir, boss_json, buffs_json, cur_json, games, s
         "SH_TOK": "0",
         "SH_LITE": "1",
         "ECON_INFER_SOCK": sock,
-        "ECON_REAL": "1",
         "ECON_REAL_SURV": "5",
         "ECON_REAL_FA": "10",
         "ECON_REAL_HC": "20",
@@ -85,7 +105,7 @@ def run_suite(sock, net_path, out_dir, boss_json, buffs_json, cur_json, games, s
         "ECON_REAL_TB_HC_MAX": "70",
         "ECON_SIRA_ALPHA": "0.0",
     })
-    for k in ("SH_ONLY_CORE", "SH_BOND_BANS", "ECON_BAND"):
+    for k in ("SH_ONLY_CORE", "SH_BOND_BANS", "ECON_BAND", "ECON_GEN"):
         env.pop(k, None)
     cmd = [os.path.join(CFG, "sh_env_sira"), out_dir, "policy", str(games), str(seed), net_path, "1", str(jobs)]
     t0 = time.time()
