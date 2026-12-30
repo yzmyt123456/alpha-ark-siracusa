@@ -1,0 +1,55 @@
+{
+  "poolHp": {
+    "boss_1": 4334000,
+    "boss_2": 2025000,
+    "boss_3": 4410000,
+    "boss_4": 4370000,
+    "boss_6": 3885000,
+    "boss_7": 4444000,
+    "boss_8": 7182000,
+    "boss_9": 5382000,
+    "boss_10": 9386000,
+    "boss_11": 2660000,
+    "boss_12": 4150000,
+    "boss_13": 2310000,
+    "boss_14": 5486250,
+    "boss_15": 7096500,
+    "boss_16": 5464583,
+    "boss_17": 1657500
+  },
+  "poolHpN": null,
+  "modeId": "mode_single_20",
+  "hiddenCore": {
+    "single": 350,
+    "multi": 1200,
+    "minTeamLpExclusive": 1,
+    "difficulties": [
+      "NORMAL",
+      "HARD",
+      "ABYSS"
+    ]
+  },
+  "difficulty": "ABYSS",
+  "isSolo": true,
+  "bossRound": 14,
+  "hiddenRound": 15,
+  "timeScale": 2,
+  "overtimeAfterReal": 150,
+  "overtimeDrainReal": 1,
+  "levelTime": {
+    "14": 120,
+    "15": 120
+  },
+  "enemyScale": {
+    "14": {
+      "hpMul": 3.583181,
+      "atkMul": 2.07616,
+      "speedMul": 1.3
+    },
+    "15": {
+      "hpMul": 3.583181,
+      "atkMul": 2.07616,
+      "speedMul": 1.3
+    }
+  }
+}

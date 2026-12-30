@@ -39,7 +39,7 @@ if (potArg != null && !/^[1-6]$/.test(potArg)) { console.error(`--potential ${po
 const POT = potArg != null ? +potArg : null;
 // the version's loadout (stronghold-rl econ/version.mjs econPath: econ/loadout.json, or econ/versions/<tag>/ under ECON_VERSION)
 const { econPath } = await import(pathToFileURL(`${ECON}version.mjs`).href);
-const loadoutText = fs.readFileSync(econPath('loadout.json'), 'utf8');
+const loadoutText = fs.readFileSync(process.env.SH_LOADOUT || econPath('loadout.json'), 'utf8');
 const LOADOUT = JSON.parse(loadoutText);
 
 // --mode <modeId> (default mode_single_20): the match the defs and bossRules come from; a mode_multi_* id builds a 4-seat

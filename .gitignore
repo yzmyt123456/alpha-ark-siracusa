@@ -5,6 +5,7 @@ third_party/
 # model weights (downloaded separately into models/)
 models/
 *.pt
+!sira_abyss/checkpoints/**/*.pt
 *.genrs
 # run outputs (formal_test.sh writes runs/formal/<tag>/ by default; training runs write training/econ/runs/)
 runs/

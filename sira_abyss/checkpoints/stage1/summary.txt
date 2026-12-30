@@ -1,0 +1,25 @@
+=== /mnt/c/weishu/alpha-ark/runs/sira_s1/log.txt (last 8 of 120 iters) ===
+  iter 112 games 400 err 0 R 5.53 median 5.26 dmg 11.81 steps 84501 pl -0.0123 vl 0.003 ev 0.542 ent 0.928 kl 0.0257 klBC 3.214 clip 0.198 40s roll 25s upd 15s [load 0 prep 0 ppo 14] brW 0.000 n 2 cocoon 0.000 boss_8 0.000 boss_9 0.000 dead 0.492 fa 0.007 hid 0.005 hc 0.000 tb 0.009
+  iter 113 games 400 err 0 R 5.34 median 5.13 dmg 10.87 steps 84180 pl -0.0114 vl 0.004 ev 0.537 ent 0.931 kl 0.0263 klBC 3.283 clip 0.200 39s roll 24s upd 15s [load 0 prep 0 ppo 15] brW 0.000 n 1 fin 0.000 boss_9 0.000 dead 0.492 fa 0.003 hid 0.003 hc 0.000 tb 0.003
+  iter 114 games 400 err 0 R 5.52 median 5.30 dmg 11.45 steps 84625 pl -0.0115 vl 0.004 ev 0.538 ent 0.931 kl 0.0246 klBC 3.278 clip 0.200 40s roll 25s upd 15s [load 0 prep 0 ppo 15] brW 0.000 n 3 cocoon 0.000 fin 0.000 boss_14 0.000 boss_8 0.000 boss_9 0.000 dead 0.492 fa 0.007 hid 0.007 hc 0.000 tb 0.010 | greedy eval 40: R 5.80 median 5.86 dmg 12.81 dead 0.400 fa 0.000 hid 0.000 hc 0.000 tb 0.000
+  iter 115 games 400 err 0 R 5.58 median 5.64 dmg 12.48 steps 84655 pl -0.0125 vl 0.004 ev 0.533 ent 0.930 kl 0.0258 klBC 3.308 clip 0.199 40s roll 25s upd 15s [load 0 prep 0 ppo 15] dead 0.463 fa 0.000 hid 0.000 hc 0.000 tb 0.000
+  iter 116 games 400 err 0 R 5.66 median 5.65 dmg 12.14 steps 85405 pl -0.0122 vl 0.004 ev 0.540 ent 0.965 kl 0.0254 klBC 3.262 clip 0.201 40s roll 25s upd 16s [load 0 prep 0 ppo 15] dead 0.458 fa 0.000 hid 0.000 hc 0.000 tb 0.000
+  iter 117 games 400 err 0 R 5.56 median 5.48 dmg 11.95 steps 85393 pl -0.0125 vl 0.004 ev 0.546 ent 0.964 kl 0.0260 klBC 3.235 clip 0.199 40s roll 25s upd 16s [load 0 prep 0 ppo 15] brW 0.000 n 3 cocoon 0.000 fin 0.000 boss_10 0.000 boss_9 0.000 dead 0.458 fa 0.007 hid 0.007 hc 0.000 tb 0.010
+  iter 118 games 400 err 0 R 5.66 median 5.45 dmg 12.60 steps 84789 pl -0.0129 vl 0.004 ev 0.574 ent 1.000 kl 0.0264 klBC 3.190 clip 0.205 40s roll 25s upd 15s [load 0 prep 0 ppo 15] brW 0.000 n 2 cocoon 0.000 fin 0.000 boss_8 0.000 boss_9 0.000 dead 0.475 fa 0.010 hid 0.005 hc 0.000 tb 0.012
+  iter 119 games 400 err 0 R 5.67 median 5.62 dmg 12.33 steps 84014 pl -0.0132 vl 0.004 ev 0.579 ent 1.002 kl 0.0248 klBC 3.233 clip 0.203 39s roll 24s upd 15s [load 0 prep 0 ppo 15] dead 0.480 fa 0.000 hid 0.000 hc 0.000 tb 0.000 | greedy eval 40: R 6.09 median 6.08 dmg 14.21 dead 0.425 fa 0.000 hid 0.000 hc 0.000 tb 0.000
+=== /dev/shm/ppo_sira_s1/eval/games.json (40 games) ===
+  dead=42.5%  FA_win=0.0%  HC_clear=0.0%  HC_dmg=0.0%  HC_killSec=0.0s (n=0)  shaping=1.35
+  3叙拉古=22.5%  6叙拉古=0.0%  3维多利亚=0.0%  转职大C=0.0%  不点亮叠层=42.5%  迅捷>=229=2.5%  不屈>=205=0.0%
+  关键干员局占比: 贝洛内=0.0%  忍冬=10.0%  斥罪=0.0%  异拉=0.0%  锏=0.0%  魔王=0.0%
+  场下激活率: 投资人=0.0%(>=100:0.0%)  奇迹=40.0%(>=100:0.0%)  远见=0.0%(>=80:0.0%)
+  层数均值(最大): 叙拉古=25(70) 谢拉格=210(387) 维多利亚=1(12) 迅捷=60(251) 不屈=77(157) 投资=1(8) 奇迹=9(26) 远见=0(4)
+  [band_bond] n=20 FA=0.0% HC=0.0% HC_dmg=0.0% killSec=-
+  [band_gain] n=20 FA=0.0% HC=0.0% HC_dmg=0.0% killSec=-
+=== /dev/shm/ppo_sira_s1/roll/games.json (400 games) ===
+  dead=48.0%  FA_win=0.0%  HC_clear=0.0%  HC_dmg=0.0%  HC_killSec=0.0s (n=0)  shaping=1.01
+  3叙拉古=10.2%  6叙拉古=0.0%  3维多利亚=0.2%  转职大C=7.5%  不点亮叠层=22.2%  迅捷>=229=2.0%  不屈>=205=0.2%
+  关键干员局占比: 贝洛内=0.8%  忍冬=13.2%  斥罪=0.2%  异拉=6.2%  锏=0.5%  魔王=0.0%
+  场下激活率: 投资人=0.0%(>=100:0.0%)  奇迹=38.5%(>=100:0.0%)  远见=0.0%(>=80:0.0%)
+  层数均值(最大): 叙拉古=26(109) 谢拉格=199(562) 维多利亚=1(20) 迅捷=61(272) 不屈=54(212) 投资=1(16) 奇迹=7(54) 远见=0(15)
+  [band_bond] n=200 FA=0.0% HC=0.0% HC_dmg=0.0% killSec=-
+  [band_gain] n=200 FA=0.0% HC=0.0% HC_dmg=0.0% killSec=-

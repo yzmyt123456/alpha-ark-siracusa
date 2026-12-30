@@ -176,12 +176,12 @@ fn install_means_tick(b: &mut Battle) {
     });
 }
 pub fn demetr(b: &mut Battle, u: UId) -> Kit {
-    const S2: &str = "skchr_demetr_2"; const S3: &str = "skchr_demetr_3";
+    const S1: &str = "skchr_demetr_1"; const S2: &str = "skchr_demetr_2"; const S3: &str = "skchr_demetr_3";
     const STREET_KEY: &str = "talent:demetr:street";
     let chess = b.units[u].def.op().raw.clone();
     let tb = trait_bb(&chess);
     let (t0, t1) = (talent_bb(&chess, 0), talent_bb(&chess, 1));
-    let (b2, b3) = (bb_of(&chess, S2), bb_of(&chess, S3));
+    let (b1, b2, b3) = (bb_of(&chess, S1), bb_of(&chess, S2), bb_of(&chess, S3));
     let s2r = skill_rec(&chess, S2);
     let means = Means { pct: num(t0.get("attack@def"), 0.0).abs(), cap5: crate::jsmath::max(1.0, num(t0.get("attack@limited_stack_cnt"), 5.0).floor()),
         cap8: crate::jsmath::max(1.0, num(t0.get("attack@s2_limited_stack_cnt"), 8.0).floor()), dur: num(t0.get("attack@def_dec_duration"), 10.0) };
@@ -190,12 +190,14 @@ pub fn demetr(b: &mut Battle, u: UId) -> Kit {
     let prob = num(b3.get("attack@demetr_s3[bonus].prob"), 0.0);
     let prob_scale = num(b3.get("attack@demetr_s3[bonus].prob_atk_scale"), 1.0);
     let sid = selected_skill_id(b, u);
-    if sid.as_deref() != Some(S2) { todo!("demetr skill {:?}", sid); }
+    if sid.as_deref() != Some(S1) && sid.as_deref() != Some(S2) { todo!("demetr skill {:?}", sid); }
+    let s1 = SkillSpec { kind: Some("instant".into()),
+        attack: Some(ProfileOv { atk_scale: Some(num(b1.get("atk_scale"), 1.0)), hits: Some(2.0), ..Default::default() }), ..Default::default() };
     let grid = grid_val(s2r.as_ref().and_then(|r| r.get("rangeGrid"))).filter(|g| !g.is_empty());
     let s2 = SkillSpec { kind: Some("duration".into()), mods: Some(vec![("aspd".into(), num(b2.get("attack_speed"), 0.0))]),
         targeting: Some(Targeting { range_grid: grid, max_targets: Some(crate::jsmath::max(1.0, num(b2.get("attack@max_target"), 3.0))), ..Default::default() }),
         attack: Some(ProfileOv { atk_scale: Some(num(b2.get("attack@atk_scale"), 1.0)), ..Default::default() }), ..Default::default() };
-    let skill = select_spec(b, u, None, vec![(S2, s2)]);
+    let skill = select_spec(b, u, None, vec![(S1, s1), (S2, s2)]);
     let family = Rc::new(move |b: &mut Battle, unit: UId| {
         install_means_tick(b);
         b.on("hit", Rc::new(move |bt: &mut Battle, c: &mut Ctx| {
@@ -254,15 +256,55 @@ pub fn demetr(b: &mut Battle, u: UId) -> Kit {
 pub fn judge(b: &mut Battle, u: UId) -> Kit {
     const S1: &str = "skchr_judge_1"; const S2: &str = "skchr_judge_2";
     const BARRIER: &str = "talent:judge:barrier";
+    const CHARGED: &str = "skill:judge:charged";
     const S2_FIRST: f64 = 0.9; const S2_EVERY: f64 = 1.0;
     let chess = b.units[u].def.op().raw.clone();
     let tb = trait_bb(&chess);
     let (t0, t1) = (talent_bb(&chess, 0), talent_bb(&chess, 1));
-    let b2 = bb_of(&chess, S2);
+    let (b1, b2) = (bb_of(&chess, S1), bb_of(&chess, S2));
     let s2r = skill_rec(&chess, S2);
     let cap_ratio = num(t0.get("max_hp_ratio"), 3.0);
     let sid = selected_skill_id(b, u);
-    if sid.as_deref() != Some(S2) { todo!("judge skill {:?}", sid); }
+    if sid.as_deref() != Some(S1) && sid.as_deref() != Some(S2) { todo!("judge skill {:?}", sid); }
+    let (s1_stun, s1_arts, s1_enh) = (num(b1.get("stun"), 0.0), num(b1.get("atk_scale_2"), 0.0), num(b1.get("judge_s_1_enhance_checker.atk_scale"), 1.0));
+    let s1 = SkillSpec {
+        kind: Some("charges".into()),
+        attack: Some(ProfileOv {
+            on_hit: Some(Rc::new(move |bt: &mut Battle, c: &mut SkillCtx| {
+                let (unit, t) = match (c.unit, c.target) { (u, Some(t)) => (u, t), _ => return };
+                if !bt.units[t].alive { return; }
+                if crate::jsv::truthy(bt.units[unit].mem.get("judgeCharged")) && s1_stun > 0.0 {
+                    bt.apply_status(t, "stun", StatusOpts { duration: Some(s1_stun), source: Some(unit), ..Default::default() });
+                }
+                if !bt.units[t].alive { return; }
+                let amount = { let s = bt.units[unit].s(); s.atk * s1_arts * s.atk_scale_mul };
+                bt.deal_damage(Some(unit), t, DmgOpts { amount, typ: "arts".into(), is_skill: true, tags: vec!["skill".into(), "judge:gavel".into()], ..Default::default() });
+            })),
+            ..Default::default()
+        }),
+        on_start: Some(Rc::new(move |bt: &mut Battle, c: &mut SkillCtx| {
+            let unit = c.unit;
+            let charged = {
+                let s = bt.units[unit].skill.as_mut().unwrap();
+                let ch = s.max_charges > 1.0 && s.charges >= s.max_charges - 1.0;
+                s.charges = 0.0; s.sp = 0.0;
+                ch
+            };
+            bt.units[unit].mem.insert("judgeCharged".into(), charged.into());
+            if charged {
+                let mut bs = BuffSpec::new(CHARGED);
+                bs.mods = Some(vec![("atkScaleMul".into(), s1_enh)]);
+                bs.tags = vec!["skill".into()];
+                bt.add_buff(unit, bs);
+            }
+        })),
+        on_end: Some(Rc::new(move |bt: &mut Battle, c: &mut SkillCtx| {
+            let unit = c.unit;
+            bt.units[unit].mem.insert("judgeCharged".into(), false.into());
+            bt.remove_buff_key(unit, CHARGED);
+        })),
+        ..Default::default()
+    };
     let dr = num(b2.get("damage_resistance"), 0.0);
     let shield_s2 = num(b2.get("shield_scale"), 0.0);
     let protect = move |bt: &mut Battle, unit: UId| { let tl = bt.units[unit].skill.as_ref().unwrap().time_left; hold_protect(bt, unit, dr, crate::jsmath::max(0.05, tl), Some(unit)); };
@@ -300,7 +342,7 @@ pub fn judge(b: &mut Battle, u: UId) -> Kit {
             if bt.units[unit].find_buff("protect").map(|x| x.borrow().source == Some(unit)).unwrap_or(false) { bt.remove_buff_key(unit, "protect"); }
         })),
         ..Default::default() };
-    let skill = select_spec(b, u, None, vec![(S2, s2)]);
+    let skill = select_spec(b, u, None, vec![(S1, s1), (S2, s2)]);
     let guard = Rc::new(move |b: &mut Battle, unit: UId| {
         let (born, kill) = (num(t0.get("born_hp_ratio"), 0.0), num(t0.get("kill_hp_ratio"), 0.0));
         b.on("deploy", Rc::new(move |bt: &mut Battle, c: &mut Ctx| {

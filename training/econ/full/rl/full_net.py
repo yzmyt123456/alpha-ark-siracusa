@@ -21,10 +21,15 @@ GAMMA = float(os.environ.get('ECON_GAMMA', 1.0))
 # ECON_REAL_RW=1 (real-battle runs): the terminal reward is ../real_reward.py's (survival + Final Assault + Hidden Core) of
 # the game's `real` record, not the env's R
 REAL_RW = os.environ.get('ECON_REAL_RW') == '1'
+SIRA_ALPHA = float(os.environ.get('ECON_SIRA_ALPHA') or 0.0)
 if REAL_RW:
     import sys; sys.path.insert(0, FULL); import real_reward
+    if SIRA_ALPHA > 0: import sira_shaping
 def game_R(g):
-    return real_reward.reward(g.get('real')) if REAL_RW else g['R']
+    if not REAL_RW: return g['R']
+    r = real_reward.reward(g.get('real'))
+    if SIRA_ALPHA > 0: r += sira_shaping.bonus(g)
+    return r
 
 def comp(x):
     x = np.asarray(x, np.float32)

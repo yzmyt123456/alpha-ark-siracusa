@@ -303,7 +303,7 @@ def real_str(i):
     return s
 
 
-infer_sock, infer_p = os.path.join(runp, 'infer.sock'), None
+infer_sock, infer_p = (os.path.join('/tmp', f'ppo_infer_{os.path.basename(runp)}_{os.getpid()}.sock') if runp.startswith('/mnt/') else os.path.join(runp, 'infer.sock')), None
 
 
 def infer_up():

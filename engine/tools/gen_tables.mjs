@@ -23,7 +23,7 @@ const data = getData({ log: { warn() {}, error() {}, info() {} } });
 const out = process.argv.slice(2).filter((x, i, a) => x !== '--version' && a[i - 1] !== '--version')[0] || 'tables.json';
 // the version's loadout (stronghold-rl econ/version.mjs econPath: econ/loadout.json, or econ/versions/<tag>/ under ECON_VERSION)
 const { econPath } = await import(pathToFileURL(`${ECON}version.mjs`).href);
-const loadoutText = fs.readFileSync(econPath('loadout.json'), 'utf8');
+const loadoutText = fs.readFileSync(process.env.SH_LOADOUT || econPath('loadout.json'), 'utf8');
 const LOADOUT = JSON.parse(loadoutText);
 
 const m = new Match({ roomCode: 'EF', mode: 'solo', difficulty: 'ABYSS', modeId: 'mode_single_20', seats: [{ seat: 0, playerId: 'ai_0', name: 'AI', isBot: true, connected: true }],

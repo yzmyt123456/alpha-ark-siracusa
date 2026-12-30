@@ -19,7 +19,7 @@ fn any_rule() -> TargetRule { TargetRule { can_hit_fly: true, ..Default::default
 pub fn blkkgt(b: &mut Battle, u: UId) -> Kit {
     let d = b.units[u].def.op_rc();
     let sid = super::selected_skill_id(b, u);
-    if sid.as_deref() == Some("skchr_blkkgt_1") || sid.as_deref() == Some("skchr_blkkgt_2") { todo!("blkkgt skill {:?}", sid); }
+    if sid.as_deref() == Some("skchr_blkkgt_2") { todo!("blkkgt skill {:?}", sid); }
     let bb = Value::Object(d.skill.as_ref().map(|s| s.bb.clone()).unwrap_or_default());
     let (t0, t1, tb) = (t6_pub(b, u, 0), t6_pub(b, u, 1), Value::Object(d.trait_bb.clone()));
     let slashes = crate::jsmath::max(1.0, super::text_count(&d.skill.as_ref().map(|s| s.description.clone()).unwrap_or_default(), "总计", "次", 10.0));
@@ -70,7 +70,7 @@ pub fn blkkgt(b: &mut Battle, u: UId) -> Kit {
     let (sl1, sl2, sl3, pl1, pl2) = (slash.clone(), slash.clone(), slash.clone(), pull.clone(), pull.clone());
     let skill = SkillSpec {
         kind: Some("duration".into()), duration: Some(slashes * iv),
-        targeting: skill_grid.map(|g| Targeting { range_grid: Some(g), ..Default::default() }),
+        targeting: skill_grid.clone().map(|g| Targeting { range_grid: Some(g), ..Default::default() }),
         attack: Some(ProfileOv { no_attack: Some(true), ..Default::default() }),
         on_start: Some(Rc::new(move |bt: &mut Battle, c: &mut SkillCtx| {
             let unit = c.unit;
@@ -99,6 +99,16 @@ pub fn blkkgt(b: &mut Battle, u: UId) -> Kit {
         })),
         ..Default::default()
     };
+    let s1 = SkillSpec {
+        kind: Some("instant".into()),
+        attack: Some(ProfileOv { atk_scale: Some(num(bb.get("atk_scale_s1"), 1.0)), ..Default::default() }),
+        targeting: Some(Targeting {
+            max_targets: Some(crate::jsmath::max(1.0, num(bb.get("max_target"), 5.0).floor())),
+            range_grid: skill_grid.clone(),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
     let (prob, sc, tr, pen, skill_mul) = (num(t0.get("prob"), 0.0), num(t0.get("atk_scale"), 1.0), num(t0.get("not_combat"), 0.0), num(t1.get("def_penetrate"), 0.0), num(tb.get("damage_scale"), 1.0));
     let sprob = num(bb.get("prob"), prob);
     let talent: crate::sim::content::InstallFn = Rc::new(move |bt: &mut Battle, unit: UId| {
@@ -115,5 +125,5 @@ pub fn blkkgt(b: &mut Battle, u: UId) -> Kit {
             if skill_mul > 1.0 && dm.borrow().is_skill { dm.borrow_mut().mul *= skill_mul; }
         }), 0.0, Owner::Unit(unit), false);
     });
-    Kit { skill: select_spec(b, u, Some(skill), vec![]), talents: vec![talent], install: Some(install), trait_: None, generic: false, from_tokens: false }
+    Kit { skill: select_spec(b, u, Some(skill), vec![("skchr_blkkgt_1", s1)]), talents: vec![talent], install: Some(install), trait_: None, generic: false, from_tokens: false }
 }

@@ -1,0 +1,203 @@
+"""Decayable emergence reward shaping for Siracusa multi-multiplier fast-kill training (opt-in via ECON_SIRA_ALPHA > 0).
+
+Reads only fields already written by sh_env into games.json (`real.lend` / `real.l14`, `real.dead`, `real.round`).
+When ECON_SIRA_ALPHA is unset or 0, this module is never called and training uses pure real_reward.reward().
+
+Design goals (V3_1_1 official numbers):
+  1. Siracusa core formation (6 Siracusa stealth/fear/true-dmg + high stacks).
+  2. Multi-multiplier damage scaling: adaptive across Kjerag (谢拉格, 1.35 + 0.01*L vs chill/freeze) AND
+     Victoria (维多利亚, 1.25 + 0.008*L with equipment), plus bonus for transfer-equipped carry
+     (变形同构体 + 谢拉格不融冰 / 维式重锤 / 叙拉古正装 / 迅捷作战粮 on Bellone / Lappland-Alt / Degenbrecher / Penance / Vigil).
+  3. High-threshold breakpoint bonds:
+     - Swift (迅捷): 40L (+15 SP all), 229L (100% trigger breakpoint: 0.20 + 0.0035*229 >= 1.0)
+     - Indomitable (不屈): 205L (100% trigger breakpoint: 0.18 + 0.004*205 >= 1.0)
+     - Investor (投资人): active (2x on-gain), 100L (3x on-gain)
+  4. Inactive-bond stacking (不点亮盟约叠层): e.g. 忍冬 / 锏 / 哈洛德 + 铃兰 stacking Swift / Kjerag / Victoria / Indomitable
+     even when active_tier == 0 (or with Suzuran/Investor synergy).
+  5. Progress-gated by survival to R14+ so early-death games cannot farm shaping points.
+"""
+import os
+
+# Core carries eligible for multi-multiplier transfer bonus (prefix matches both _a normal and _b elite)
+CARRY_PREFIXES = (
+    'chess_char_5_13_',  # 贝洛内 (Siracusa + Raid, +1% ATK per 2 stacks)
+    'chess_char_6_06_',  # 荒芜拉普兰德 (Siracusa + Arcane)
+    'chess_char_6_14_',  # 锏 (Kazimierz + Kjerag + Lethania, +8 on-gain no-active)
+    'chess_char_4_16_',  # 斥罪 (Siracusa + Indomitable, +1% ATK per 3 stacks)
+    'chess_char_3_14_',  # 伺夜 (Siracusa + Precision, weakness dmg)
+)
+
+MORPH_ITEM = 'chess_item_6_03_e_a'  # 变形同构体
+
+# Items paired with 变形同构体 -> granted bond
+TRANSFER_ITEM_BOND = {
+    'chess_item_4_10_e_a': 'kjeragShip',    # 谢拉格不融冰
+    'chess_item_4_10_e_b': 'kjeragShip',
+    'chess_item_1_01_e_a': 'victoriaShip',  # 维式重锤
+    'chess_item_1_01_e_b': 'victoriaShip',
+    'chess_item_2_03_e_a': 'victoriaShip',  # 战栗维式重锤
+    'chess_item_2_03_e_b': 'victoriaShip',
+    'chess_item_3_08_e_a': 'victoriaShip',  # 坚固维式重锤
+    'chess_item_3_08_e_b': 'victoriaShip',
+    'chess_item_3_09_e_a': 'victoriaShip',  # 加速维式重锤
+    'chess_item_3_09_e_b': 'victoriaShip',
+    'chess_item_4_05_e_a': 'victoriaShip',  # 灼燃维式重锤
+    'chess_item_4_05_e_b': 'victoriaShip',
+    'chess_item_5_07_e_a': 'victoriaShip',  # 电流维式重锤
+    'chess_item_5_07_e_b': 'victoriaShip',
+    'chess_item_6_11_e_a': 'victoriaShip',  # 终极维式重锤
+    'chess_item_3_01_e_a': 'siracusaShip',  # 叙拉古正装
+    'chess_item_3_01_e_b': 'siracusaShip',
+    'chess_item_3_04_e_a': 'swiftShip',     # 迅捷作战粮
+    'chess_item_3_04_e_b': 'swiftShip',
+    'chess_item_2_01_e_a': 'indomShip',     # 不屈弹射器
+    'chess_item_2_01_e_b': 'indomShip',
+}
+
+# Key no-active stackers & multipliers on board
+STACKER_PREFIXES = (
+    'chess_char_3_13_',  # 忍冬 (+6 Siracusa & Swift, no active needed)
+    'chess_char_6_14_',  # 锏 (+8 own bonds, no active needed)
+    'chess_char_2_10_',  # 哈洛德 (+4 Victoria & Kjerag, no active needed)
+    'chess_char_5_12_',  # 铃兰 (triggers front tile on-gain every prep)
+)
+
+
+def _bond_info(bonds, bid):
+    v = bonds.get(bid)
+    if not v or len(v) < 3:
+        return 0, 0, 0.0
+    return int(v[0]), int(v[1]), float(v[2])
+
+
+def breakdown(g):
+    """Return dict of shaping components (before multiplying by ECON_SIRA_ALPHA). Max raw total <= 12.0."""
+    real = g.get('real') or {}
+    snap = real.get('lend') or real.get('l14')
+    if not snap or real.get('dead'):
+        return {'sira': 0.0, 'mult': 0.0, 'carry': 0.0, 'thresh': 0.0, 'noact': 0.0, 'total': 0.0}
+
+    bonds = snap.get('bonds') or {}
+    board = snap.get('board') or []
+
+    # 1. Siracusa core formation & scaling — smooth per-operator staircase 1..6 + 6-Siracusa spike (max 4.5)
+    s_cnt, s_tier, s_lay = _bond_info(bonds, 'siracusaShip')
+    r_sira = 0.30 * min(6, s_cnt)
+    if s_tier >= 2 or s_cnt >= 6:
+        r_sira += 1.4
+    elif s_tier >= 1 or s_cnt >= 3:
+        r_sira += 0.45
+    r_sira += 1.3 * min(1.0, s_lay / 350.0)
+
+    # Gate secondary/bench shaping on Siracusa commitment so the model cannot farm shaping with pure non-Siracusa builds
+    sira_gate = min(1.0, 0.15 + 0.18 * min(5, s_cnt) + 0.35 * min(1.0, s_lay / 120.0))
+
+    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy (max 2.6)
+    k_cnt, k_tier, k_lay = _bond_info(bonds, 'kjeragShip')
+    v_cnt, v_tier, v_lay = _bond_info(bonds, 'victoriaShip')
+    m_cnt, m_tier, _ = _bond_info(bonds, 'maniShip')
+    best_m = max(k_lay, v_lay)
+    second_m = min(k_lay, v_lay)
+    r_mult = sira_gate * (
+        1.6 * min(1.0, best_m / 280.0)
+        + 0.4 * min(1.0, second_m / 180.0)
+        + (0.35 if (v_tier >= 1 or v_cnt >= 3) else 0.0)
+        + (0.25 if (m_tier >= 1 or m_cnt >= 1) and (k_tier >= 1 or v_tier >= 1 or s_tier >= 1) else 0.0)
+    )
+
+    # 3. Multi-multiplier transfer carry & new S1/S2 core carry exploration nudge (max 2.6)
+    #    Helps break v0.3.2's negative buy prior on 贝洛内S1 / 斥罪S1 / 异拉S2 / 锏S1 / 魔王S2 (decays to 0 in Stage 3)
+    best_carry = 0.0
+    carry_presence = 0.0
+    seen_carries = set()
+    for entry in board:
+        if not entry or len(entry) < 2:
+            continue
+        cid, items = entry[0], entry[1] or []
+        pref = cid[:-2] if cid.endswith(('_a', '_b')) else cid
+        if pref in ('chess_char_5_13', 'chess_char_4_16', 'chess_char_6_06', 'chess_char_6_14', 'chess_char_6_12'):
+            if pref not in seen_carries:
+                seen_carries.add(pref)
+                carry_presence += 0.28 if cid.endswith('_b') else 0.16
+        if not any(cid.startswith(p) for p in CARRY_PREFIXES):
+            continue
+        if MORPH_ITEM not in items:
+            continue
+        for it in items:
+            t_bond = TRANSFER_ITEM_BOND.get(it)
+            if not t_bond:
+                continue
+            _, _, t_lay = _bond_info(bonds, t_bond)
+            mult_w = 1.0 if t_bond in ('kjeragShip', 'victoriaShip') else 0.75
+            score = mult_w * (0.9 + 1.3 * min(1.0, t_lay / 220.0))
+            if score > best_carry:
+                best_carry = score
+    r_carry = min(2.0, best_carry) + min(0.8, carry_presence)
+
+    # 4. High-threshold breakpoint bonds: Swift (229L = 100%), Indomitable (205L = 100%) (max 3.0)
+    _, sw_tier, sw_lay = _bond_info(bonds, 'swiftShip')
+    r_sw = 1.1 * min(1.0, sw_lay / 229.0) + (0.2 if sw_lay >= 40 else 0.0) + (0.5 if sw_lay >= 229 else 0.0)
+
+    _, in_tier, in_lay = _bond_info(bonds, 'indomShip')
+    r_in = 0.8 * min(1.0, in_lay / 205.0) + (0.4 if in_lay >= 205 else 0.0)
+    r_thresh = sira_gate * (r_sw + r_in)
+
+    # 5. Bench-active economy/trigger engines (投资人 / 奇迹 / 远见 — activate from bench with 0 board slots!) (max 2.2)
+    # Gated by sira_gate so old 奇迹+远见 habits cannot farm shaping without Siracusa!
+    iv_cnt, iv_tier, iv_lay = _bond_info(bonds, 'investShip')
+    r_iv = 0.15 * min(3, iv_cnt) + (0.45 if (iv_tier >= 1 or iv_cnt >= 3) else 0.0) + 0.60 * min(1.0, iv_lay / 100.0)
+
+    mi_cnt, mi_tier, mi_lay = _bond_info(bonds, 'miraShip')
+    r_mi = (0.20 if (mi_tier >= 1 or mi_cnt >= 2) else 0.0) + 0.30 * min(1.0, mi_lay / 100.0)
+
+    vi_cnt, vi_tier, vi_lay = _bond_info(bonds, 'visiShip')
+    r_vi = (0.15 if (vi_tier >= 1 or vi_cnt >= 2) else 0.0) + 0.20 * min(1.0, vi_lay / 80.0) + (0.15 if vi_lay >= 150 else 0.0)
+    r_bench = sira_gate * (r_iv + r_mi + r_vi)
+
+    # 6. Inactive-bond stacking & Morph-transfer stackers (忍冬/锏/哈洛德 转职后被铃兰对着白嫖叠转职盟约，无需激活!) (max 2.0)
+    inactive_sum = 0.0
+    for bid in ('swiftShip', 'kjeragShip', 'victoriaShip', 'indomShip'):
+        _, tier, lay = _bond_info(bonds, bid)
+        if tier == 0 and lay >= 18.0:
+            inactive_sum += min(1.0, lay / 140.0)
+    has_suzuran = any(e and e[0].startswith('chess_char_5_12_') for e in board)
+    is_suzuran_band = (g.get('band') == 'band_gain')
+    has_stacker = False
+    morph_stacker_bonus = 0.0
+    for entry in board:
+        if not entry or len(entry) < 2:
+            continue
+        cid, items = entry[0], entry[1] or []
+        if any(cid.startswith(p) for p in STACKER_PREFIXES[:3]):  # 忍冬 / 锏 / 哈洛德
+            has_stacker = True
+            if MORPH_ITEM in items:
+                for it in items:
+                    t_bond = TRANSFER_ITEM_BOND.get(it)
+                    if not t_bond:
+                        continue
+                    _, _, t_lay = _bond_info(bonds, t_bond)
+                    # Extra credit when Suzuran (operator or band_gain) can trigger their on-gain for the transferred bond!
+                    synergy = 1.0 if (has_suzuran or is_suzuran_band) else 0.65
+                    sc = synergy * (0.45 + 0.55 * min(1.0, t_lay / 150.0))
+                    if sc > morph_stacker_bonus:
+                        morph_stacker_bonus = sc
+    r_noact = min(1.0, 0.55 * inactive_sum) + min(1.0, morph_stacker_bonus) + (0.25 if (has_suzuran and has_stacker) else 0.0)
+    r_noact = min(2.0, r_noact)
+
+    total = r_sira + r_mult + r_carry + r_thresh + r_bench + r_noact
+    return {
+        'sira': round(r_sira, 3),
+        'mult': round(r_mult, 3),
+        'carry': round(r_carry, 3),
+        'thresh': round(r_thresh, 3),
+        'bench': round(r_bench, 3),
+        'noact': round(r_noact, 3),
+        'total': round(total, 3),
+    }
+
+
+def bonus(g):
+    alpha = float(os.environ.get('ECON_SIRA_ALPHA') or 0.0)
+    if alpha <= 0.0:
+        return 0.0
+    return alpha * breakdown(g)['total']

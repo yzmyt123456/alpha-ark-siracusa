@@ -52,7 +52,7 @@ pub fn resolve(d: &Data, only: Option<&str>, bans: Option<&str>) -> Result<Optio
 
 pub fn install(g: &mut Game<'_>, disabled: Vec<BId>) {
     g.bond_choice = None;
-    g.strict_bans = true;
+    g.strict_bans = std::env::var("SH_STRICT_BANS").ok().as_deref() != Some("0");
     g.disabled_bonds = disabled;
     g.banned_chess = banned_chess_for_bonds(g.d, &g.disabled_bonds, &g.static_inactive_bonds);
     g.pool = SharedPool::new(g.d, &g.banned_chess);
