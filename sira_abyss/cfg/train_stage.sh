@@ -1,9 +1,9 @@
 #!/bin/bash
 # Siracusa multi-multiplier fast-kill training runner (mixed 铃兰 + 贾维, 4-player Abyss full-pool target)
-# Usage: bash runs/sira_abyss_cfg/train_stage.sh <smoke|stage1|stage2|stage3|all> [iters] [games] [jobs]
+# Usage: bash runs/sira_abyss_cfg/train_stage.sh <smoke|stage1|stage15|stage15b|stage2a|stage2b|stage3a|stage3b|stage3c> [iters] [games] [jobs]
 set -euo pipefail
 
-STAGE="${1:-stage1}"
+STAGE="${1:-stage15b}"
 ROOT="/mnt/c/weishu/alpha-ark"
 CFG="$ROOT/runs/sira_abyss_cfg"
 PY="/root/ai-venv/bin/python"
@@ -44,9 +44,9 @@ export SH_HC_BRANCH="random:2"
 unset SH_ONLY_CORE SH_BOND_BANS ECON_BAND
 
 run_stage() {
-  local name="$1" init_pt="$2" out_dir="$3" boss_json="$4" cur_json="$5" alpha="$6" ent="$7" lr="$8" iters="$9" games="${10}" jobs="${11}" eval_g="${12}" eval_ev="${13}"
+  local name="$1" ver="$2" notes="$3" init_pt="$4" out_dir="$5" boss_json="$6" cur_json="$7" alpha="$8" ent="$9" lr="${10}" iters="${11}" games="${12}" jobs="${13}" eval_g="${14}" eval_ev="${15}"
   echo "============================================================"
-  echo "[${name}] init=${init_pt} -> out=${out_dir}"
+  echo "[${name} / ${ver}] init=${init_pt} -> out=${out_dir}"
   echo "  bossrules=$(basename "$boss_json") curriculum=$(basename "$cur_json")"
   echo "  alpha=${alpha} ent=${ent} lr=${lr} iters=${iters} games=${games} jobs=${jobs}"
   echo "============================================================"
@@ -60,9 +60,10 @@ run_stage() {
   "$PY" training/econ/full/attn/ppo_attn.py "$init_pt" "$out_dir" "$iters" "$games" "$jobs"
   "$PY" "$CFG/watch_sira.py" "$out_dir" || true
   if [ "${SIRA_AUTO_UPLOAD:-1}" = "1" ] && [ "$name" != "smoke" ]; then
-    echo "[$name] Auto-uploading checkpoint & logs to GitHub..."
+    echo "[$name] Auto-benchmarking & uploading ${ver} to GitHub..."
     /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -ExecutionPolicy Bypass \
-      -File 'C:\weishu\alpha-ark\sira_abyss\scripts\upload_run.ps1' -Stage "$name" -RunDir "$out_dir" || \
+      -File 'C:\weishu\alpha-ark\sira_abyss\scripts\upload_run.ps1' \
+      -Stage "$name" -RunDir "$out_dir" -Version "$ver" -Notes "$notes" || \
       echo "[$name] WARNING: GitHub auto-upload failed (run upload_run.ps1 manually to retry)"
   fi
 }
@@ -71,49 +72,84 @@ case "$STAGE" in
   smoke)
     rm -rf "$ROOT/runs/sira_smoke" /dev/shm/ppo_sira_smoke
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
-    ECON_EPOCHS=1 run_stage "smoke" "$ROOT/models/econ-v0.3.2.pt" "$ROOT/runs/sira_smoke" \
+    ECON_EPOCHS=1 run_stage "smoke" "smoke" "smoke test" "$ROOT/models/econ-v0.3.2.pt" "$ROOT/runs/sira_smoke" \
       "$CFG/bossrules_s1_1p_abyss.json" "$CFG/curriculum_s1.json" \
       1.0 0.006 5e-5 "${2:-1}" "${3:-12}" "${4:-6}" 6 1
     ;;
   stage1)
-    # Stage 1 uses single20 wave buffs so emerging Siracusa builds survive R1-R13 and reach Boss/shaping cleanly
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
-    run_stage "stage1" "$ROOT/models/econ-v0.3.2.pt" "$ROOT/runs/sira_s1" \
+    run_stage "stage1" "v0.1-stage1" "1p Abyss baseline, alpha=1.0" \
+      "$ROOT/models/econ-v0.3.2.pt" "$ROOT/runs/sira_s1" \
       "$CFG/bossrules_s1_1p_abyss.json" "$CFG/curriculum_s1.json" \
       1.0 0.006 5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage15)
-    INIT15="$ROOT/runs/sira_s1/state.pt"
-    [ -f "$INIT15" ] || { echo "Missing $INIT15 — finish stage1 first"; exit 1; }
+    INIT="$ROOT/runs/sira_s1/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
-    run_stage "stage15" "$INIT15" "$ROOT/runs/sira_s15" \
+    run_stage "stage15" "v0.2-stage15" "1x Solo weaning, SH_STRICT_BANS=0, alpha=1.0" \
+      "$INIT" "$ROOT/runs/sira_s15" \
       "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s15.json" \
       1.0 0.008 6e-5 "${2:-60}" "${3:-400}" "${4:-12}" 40 5
     ;;
-  stage2)
-    INIT2="$ROOT/runs/sira_s15/state.pt"
-    [ -f "$INIT2" ] || INIT2="$ROOT/runs/sira_s1/state.pt"
-    [ -f "$INIT2" ] || { echo "Missing $INIT2 — finish stage1/stage15 first"; exit 1; }
+  stage15b)
+    INIT="$ROOT/runs/sira_s15/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    run_stage "stage15b" "v0.3-stage15b" "1x Solo consolidation, 6-Sira/Victoria/Harmony, alpha=0.80" \
+      "$INIT" "$ROOT/runs/sira_s15b" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s15b.json" \
+      0.80 0.005 4.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  stage2|stage2a)
+    INIT="$ROOT/runs/sira_s15b/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2" "$INIT2" "$ROOT/runs/sira_s2" \
+    run_stage "stage2a" "v0.4-stage2a" "2p Abyss (3x) + Abyss waves + full adaptive bans, alpha=0.45" \
+      "$INIT" "$ROOT/runs/sira_s2a" \
       "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s2.json" \
-      0.35 0.002 3e-5 "${2:-60}" "${3:-400}" "${4:-12}" 40 5
+      0.45 0.003 3e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
     ;;
-  stage3)
-    INIT3="$ROOT/runs/sira_s2/state.pt"
-    [ -f "$INIT3" ] || { echo "Missing $INIT3 — finish stage2 first"; exit 1; }
+  stage2b)
+    INIT="$ROOT/runs/sira_s2a/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage3" "$INIT3" "$ROOT/runs/sira_s3" \
-      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
-      0.0 0.001 1.5e-5 "${2:-80}" "${3:-400}" "${4:-12}" 40 5
+    run_stage "stage2b" "v0.5-stage2b" "3p Abyss (4.5x) + Abyss waves, alpha=0.20" \
+      "$INIT" "$ROOT/runs/sira_s2b" \
+      "$CFG/bossrules_s25_3p_abyss.json" "$CFG/curriculum_s2.json" \
+      0.20 0.002 2.5e-5 "${2:-160}" "${3:-400}" "${4:-12}" 40 5
     ;;
-  all)
-    bash "$0" stage1 "${2:-50}" "${3:-400}" "${4:-12}"
-    bash "$0" stage2 "${2:-60}" "${3:-400}" "${4:-12}"
-    bash "$0" stage3 "${2:-80}" "${3:-400}" "${4:-12}"
+  stage3|stage3a)
+    INIT="$ROOT/runs/sira_s2b/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s2a/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "stage3a" "v0.6-stage3a" "4p Abyss full pool (6x, 32M-56M), pure RL alpha=0.0, lr=2e-5" \
+      "$INIT" "$ROOT/runs/sira_s3a" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.0015 2e-5 "${2:-220}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  stage3b)
+    INIT="$ROOT/runs/sira_s3a/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "stage3b" "v0.7-stage3b" "4p Abyss full pool (6x), pure RL speedrun, lr=1.2e-5" \
+      "$INIT" "$ROOT/runs/sira_s3b" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.001 1.2e-5 "${2:-240}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  stage3c)
+    INIT="$ROOT/runs/sira_s3b/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "stage3c" "v0.8-stage3c" "4p Abyss full pool (6x), low-LR polish, lr=6e-6" \
+      "$INIT" "$ROOT/runs/sira_s3c" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.0005 6e-6 "${2:-220}" "${3:-400}" "${4:-12}" 40 5
     ;;
   *)
-    echo "Unknown stage: $STAGE (use smoke|stage1|stage2|stage3|all)"
+    echo "Unknown stage: $STAGE"
     exit 2
     ;;
 esac

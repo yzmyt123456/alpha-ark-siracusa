@@ -18,6 +18,10 @@
    - 修复 `training/econ/full/attn/ppo_attn.py` 在 WSL `/mnt/c/` 路径下 `AF_UNIX` Socket 失败问题（自动落盘 `/tmp`）。
    - 每次训练阶段完成后自动调用 `sira_abyss/scripts/upload_run.ps1` 导出最新权重与训练日志并推送至 GitHub。
 
+## 版本里程碑与效果追踪
+
+每次阶段训练结束后，会自动导出最新 Rust/PyTorch 权重、在统一标准集（**4p Abyss 终极满员血池 60 局 + 1x Solo 40 局**）上跑完基准测试并打版本 Tag 上传，完整版本对比与 Top-3 阵容详见：[MILESTONES.md](MILESTONES.md)（各版本详细评测见 `checkpoints/<stage>/bench.md`）。
+
 ## 目录结构
 
 - `sira_abyss/cfg/`：分阶段终极血池规则、自适应课程、专属配装表与 `simdata`、训练与监控脚本

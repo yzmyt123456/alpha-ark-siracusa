@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("smoke", "stage1", "stage15", "stage2", "stage3", "all", "watch")]
+    [ValidateSet("smoke", "stage1", "stage15", "stage15b", "stage2", "stage2a", "stage2b", "stage3", "stage3a", "stage3b", "stage3c", "all", "watch")]
     [string]$Stage = "stage15",
     [int]$Iters = 0,
     [int]$Games = 0,
