@@ -87,9 +87,11 @@ if (Test-Path $benchJsonPath) {
     $a4Sec = if ($null -ne $a4.kill_sec_avg) { "$($a4.kill_sec_avg)s" } else { "-" }
     $s1Sec = if ($null -ne $s1.kill_sec_avg) { "$($s1.kill_sec_avg)s" } else { "-" }
     $ts = Get-Date -Format "MM-dd HH:mm"
-    $benchOneLiner = "4pAbyss: FA=$($a4.fa_pct)% HC=$($a4.hc_pct)% dmg=$($a4.hc_dmg_pct)% (max $($a4.hc_max_dmg_pct)%) kill=$a4Sec | 1xSolo: FA=$($s1.fa_pct)% HC=$($s1.hc_pct)% kill=$s1Sec | 3Sira=$($a4.sira3_pct)% 6Sira=$($a4.sira6_pct)% Carry=$($a4.carry_pct)% Sw229=$($a4.swift229_pct)%"
+    $faDmg = if ($null -ne $a4.fa_dmg_pct) { " FA均伤=$($a4.fa_dmg_pct)%(max $($a4.fa_max_dmg_pct)%)" } else { "" }
+    $benchOneLiner = "4pAbyss: FA=$($a4.fa_pct)%$faDmg HC=$($a4.hc_pct)% HC伤=$($a4.hc_dmg_pct)% kill=$a4Sec | 1xSolo: FA=$($s1.fa_pct)% HC=$($s1.hc_pct)% kill=$s1Sec | 3Sira=$($a4.sira3_pct)% 6Sira=$($a4.sira6_pct)% Carry=$($a4.carry_pct)% Sw229=$($a4.swift229_pct)%"
     $noteSafe = if ($Notes) { $Notes -replace "\|", "/" } else { "iters=$iterCount" }
-    $row = "| ``$Version`` | $ts | [``$Stage``](checkpoints/$Stage/) | $iterCount | **$($a4.fa_pct)%** / **$($a4.hc_pct)%** / $($a4.hc_dmg_pct)% (max $($a4.hc_max_dmg_pct)%) / $a4Sec | $($s1.fa_pct)% / $($s1.hc_pct)% / $s1Sec | 3叙 $($a4.sira3_pct)% · 6叙 $($a4.sira6_pct)% · 维 $($a4.vic3_pct)% · 转C $($a4.carry_pct)% · 迅229 $($a4.swift229_pct)% | $noteSafe |"
+    $a4FaStr = if ($null -ne $a4.fa_dmg_pct) { "**$($a4.fa_pct)%** (FA均伤 $($a4.fa_dmg_pct)%, max $($a4.fa_max_dmg_pct)%)" } else { "**$($a4.fa_pct)%**" }
+    $row = "| ``$Version`` | $ts | [``$Stage``](checkpoints/$Stage/) | $iterCount | $a4FaStr / **$($a4.hc_pct)%** / HC伤 $($a4.hc_dmg_pct)% / $a4Sec | $($s1.fa_pct)% / $($s1.hc_pct)% / $s1Sec | 3叙 $($a4.sira3_pct)% · 6叙 $($a4.sira6_pct)% · 维 $($a4.vic3_pct)% · 转C $($a4.carry_pct)% · 迅229 $($a4.swift229_pct)% | $noteSafe |"
 
     if (-not (Test-Path $MilestonesPath)) {
         $hdr = @(

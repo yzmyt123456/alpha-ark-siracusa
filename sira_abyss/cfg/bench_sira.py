@@ -130,12 +130,12 @@ def analyze(games, chars, items):
     sira3 = sira6 = vic3 = swift229 = indom205 = inv_act = inv100 = mira_act = visi_act = carry_hit = noact_hit = 0
     op_hits = {v: 0 for v in OP_KEYS.values()}
     fa_win = hc_clear = dead = 0
-    hc_dmg, hc_sec = [], []
+    fa_dmg, hc_dmg, hc_sec = [], [], []
 
     for g in games:
         r = g.get("real") or {}
         b = g.get("band") or "?"
-        by_band.setdefault(b, {"n": 0, "fa": 0, "hc": 0, "hcDmg": [], "hcSec": []})
+        by_band.setdefault(b, {"n": 0, "fa": 0, "hc": 0, "faDmg": [], "hcDmg": [], "hcSec": []})
         by_band[b]["n"] += 1
         if r.get("dead"):
             dead += 1
@@ -145,6 +145,9 @@ def analyze(games, chars, items):
         if r.get("hcl"):
             hc_clear += 1
             by_band[b]["hc"] += 1
+        fd = float(r.get("fa") or 0.0)
+        fa_dmg.append(fd)
+        by_band[b]["faDmg"].append(fd)
         d = float(r.get("hc") or 0.0)
         hc_dmg.append(d)
         by_band[b]["hcDmg"].append(d)
@@ -192,10 +195,17 @@ def analyze(games, chars, items):
     avg = lambda xs: (sum(xs) / len(xs)) if xs else 0.0
     mx = lambda xs: max(xs) if xs else 0.0
 
-    # Top-3 highest-output games (by HC clear -> fastest killSec -> highest HC dmg)
+    # Top-3 highest-output games (by HC clear -> fastest killSec -> highest HC dmg -> FA win -> highest FA dmg)
     def score_g(g):
         r = g.get("real") or {}
-        return (1 if r.get("hcl") else 0, -(float(r.get("hcSec") or 999.0)) if r.get("hcl") else 0.0, float(r.get("hc") or 0.0), 1 if r.get("win") else 0)
+        return (
+            1 if r.get("hcl") else 0,
+            -(float(r.get("hcSec") or 999.0)) if r.get("hcl") else 0.0,
+            float(r.get("hc") or 0.0),
+            1 if r.get("win") else 0,
+            float(r.get("fa") or 0.0),
+            0 if r.get("dead") else 1,
+        )
 
     top3 = []
     for g in sorted(games, key=score_g, reverse=True)[:3]:
@@ -216,6 +226,7 @@ def analyze(games, chars, items):
             "band": "铃兰" if g.get("band") == "band_gain" else "贾维",
             "boss": r.get("boss") or "?",
             "win": bool(r.get("win")),
+            "fa_pct": round(float(r.get("fa") or 0.0) * 100.0, 1),
             "hcl": bool(r.get("hcl")),
             "hc_pct": round(float(r.get("hc") or 0.0) * 100.0, 1),
             "hc_sec": round(float(r["hcSec"]), 1) if r.get("hcl") and r.get("hcSec") is not None else None,
@@ -229,6 +240,7 @@ def analyze(games, chars, items):
         band_stats[b] = {
             "n": bn,
             "fa_pct": round(st["fa"] / bn * 100, 1),
+            "fa_dmg_pct": round(avg(st["faDmg"]) * 100, 1),
             "hc_pct": round(st["hc"] / bn * 100, 1),
             "hc_dmg_pct": round(avg(st["hcDmg"]) * 100, 1),
             "kill_sec": round(avg(st["hcSec"]), 1) if st["hcSec"] else None,
@@ -238,6 +250,8 @@ def analyze(games, chars, items):
         "n": n,
         "dead_pct": round(dead / n * 100, 1),
         "fa_pct": round(fa_win / n * 100, 1),
+        "fa_dmg_pct": round(avg(fa_dmg) * 100, 1),
+        "fa_max_dmg_pct": round(mx(fa_dmg) * 100, 1),
         "hc_pct": round(hc_clear / n * 100, 1),
         "hc_dmg_pct": round(avg(hc_dmg) * 100, 1),
         "hc_max_dmg_pct": round(mx(hc_dmg) * 100, 1),
@@ -344,7 +358,7 @@ def main():
         def suite_md(title, st):
             lines = [
                 f"### {title}（{st['n']} 局贪心，自适应 Ban 位，铃兰+贾维 50/50，`SH_STRICT_BANS=0`）",
-                f"- 生存/击杀：`dead={st['dead_pct']}%` | **`FA_win={st['fa_pct']}%`** | **`HC_clear={st['hc_pct']}%`** | `HC_dmg={st['hc_dmg_pct']}%` (最高 `{st['hc_max_dmg_pct']}%`) | `HC_killSec={fmt_sec(st['kill_sec_avg'])}` (最快 `{fmt_sec(st['kill_sec_min'])}`)",
+                f"- 生存/击杀：`dead={st['dead_pct']}%` | **`FA_win={st['fa_pct']}%`** (`FA均伤={st['fa_dmg_pct']}%`, 最高 `{st['fa_max_dmg_pct']}%`) | **`HC_clear={st['hc_pct']}%`** | `HC_dmg={st['hc_dmg_pct']}%` (最高 `{st['hc_max_dmg_pct']}%`) | `HC_killSec={fmt_sec(st['kill_sec_avg'])}` (最快 `{fmt_sec(st['kill_sec_min'])}`)",
                 f"- 体系涌现：`3叙拉古={st['sira3_pct']}%` | `6叙拉古={st['sira6_pct']}%` | `3维多利亚={st['vic3_pct']}%` | `转职大C={st['carry_pct']}%` | `不点亮叠层={st['noact_pct']}%` | `迅捷≥229={st['swift229_pct']}%` | `不屈≥205={st['indom205_pct']}%`",
                 f"- 场下激活：`投资人={st['inv_pct']}%` (≥100: `{st['inv100_pct']}%`) | `奇迹={st['mira_pct']}%` | `远见={st['visi_pct']}%`",
                 "- 核心干员：" + " / ".join(f"{k} `{v}%`" for k, v in st["ops_pct"].items()),
@@ -352,7 +366,7 @@ def main():
             ]
             for bk, bs in st["by_band"].items():
                 bnm = "铃兰(band_gain)" if bk == "band_gain" else ("贾维(band_bond)" if bk == "band_bond" else bk)
-                lines.append(f"- `{bnm}` (n={bs['n']}): `FA={bs['fa_pct']}%`, `HC={bs['hc_pct']}%`, `HC_dmg={bs['hc_dmg_pct']}%`, `killSec={fmt_sec(bs['kill_sec'])}`")
+                lines.append(f"- `{bnm}` (n={bs['n']}): `FA={bs['fa_pct']}%` (均伤 `{bs['fa_dmg_pct']}%`), `HC={bs['hc_pct']}%`, `HC_dmg={bs['hc_dmg_pct']}%`, `killSec={fmt_sec(bs['kill_sec'])}`")
             return "\n".join(lines)
 
         md_parts = [
@@ -366,7 +380,7 @@ def main():
             "### 四人终极模拟 Top-3 最高输出阵容",
         ]
         for idx, t in enumerate(st_abyss["top3"], 1):
-            st_str = f"击杀 {t['hc_sec']}s" if t["hcl"] else f"隐藏伤害 {t['hc_pct']}%"
+            st_str = f"隐藏击杀 {t['hc_sec']}s" if t["hcl"] else (f"隐藏伤害 {t['hc_pct']}%" if t["win"] else f"R14终极Boss伤害 {t['fa_pct']}%")
             md_parts.append(f"{idx}. **[{t['band']} · {t['boss']}] {st_str}** (`FA={'胜' if t['win'] else '负'}`)")
             md_parts.append(f"   - 盟约：{t['bonds']}")
             md_parts.append(f"   - 阵容：{t['board']}")

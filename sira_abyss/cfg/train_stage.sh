@@ -104,25 +104,36 @@ case "$STAGE" in
       "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s15c.json" \
       3.0 0.006 5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
     ;;
+  stage16)
+    INIT="$ROOT/runs/sira_s2a/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15c/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    run_stage "stage16" "v0.45-stage16" "1x Solo real-shop combat breakthrough (win-scaled alpha=0.80, from sira_s2a)" \
+      "$INIT" "$ROOT/runs/sira_s16" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s2.json" \
+      0.80 0.005 5e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
+    ;;
   stage2|stage2a)
-    INIT="$ROOT/runs/sira_s15c/state.pt"
-    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15b/state.pt"
+    INIT="$ROOT/runs/sira_s16/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15c/state.pt"
     [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2a" "v0.4-stage2a" "1p Abyss (1.5x) + Abyss waves + full adaptive bans, win-scaled alpha=1.2" \
-      "$INIT" "$ROOT/runs/sira_s2a" \
+    run_stage "stage2a" "v0.5-stage2a2" "1p Abyss (1.5x) + Abyss waves from combat-proven stage16, win-scaled alpha=0.55" \
+      "$INIT" "$ROOT/runs/sira_s2a2" \
       "$CFG/bossrules_s1_1p_abyss.json" "$CFG/curriculum_s2.json" \
-      1.2 0.004 4e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
+      0.55 0.003 3.5e-5 "${2:-160}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage2b)
-    INIT="$ROOT/runs/sira_s2a/state.pt"
+    INIT="$ROOT/runs/sira_s2a2/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s2a/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2b" "v0.5-stage2b" "2p Abyss (3x, 13M-28M) + Abyss waves, win-scaled alpha=0.6" \
+    run_stage "stage2b" "v0.6-stage2b" "2p Abyss (3x, 13M-28M) + Abyss waves, win-scaled alpha=0.25" \
       "$INIT" "$ROOT/runs/sira_s2b" \
-      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s2.json" \
-      0.6 0.0025 3e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.25 0.002 2.5e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage2c)
     INIT="$ROOT/runs/sira_s2b/state.pt"
