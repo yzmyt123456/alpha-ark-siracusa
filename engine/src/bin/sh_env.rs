@@ -11,6 +11,7 @@
 //! 联合模拟 (ECON_MODE=mode_multi_*): one games[] entry per seat; ECON_COOP_DUP=1 plays game index g as rotation g % 4 of the deal on
 //! seed seed0 + g / 4 (crate::coop::dup_bands; `seed` is the deal's); ECON_COOP_POOL marks a seat on a pool net `"frozen": true`;
 //! SH_POOL_FEAT=1 with SH_TOK=1 adds tp.f16 (the pool-copies input per token, tok.json "pool": 1).
+#[cfg(not(windows))]
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 use half::f16;

@@ -140,6 +140,9 @@ if (-not $CommitMessage) {
 git commit -m $CommitMessage
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+# Safely integrate any concurrent commits from another machine (e.g. RTX 5080) before pushing
+git pull --no-edit origin main 2>$null | Out-Null
+
 if ($Version -match '^v\d') {
     $tagMsg = if ($benchOneLiner) { "$Version - $benchOneLiner" } else { "$Version ($Stage)" }
     git tag -f -a $Version -m $tagMsg

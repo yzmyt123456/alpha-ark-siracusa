@@ -155,19 +155,37 @@ def breakdown(g):
     r_in = 0.8 * min(1.0, in_lay / 205.0) + (0.4 if in_lay >= 205 else 0.0)
     r_thresh = sira_gate * (r_sw + r_in)
 
-    # 5. Bench-active economy/trigger engines (投资人 / 奇迹 / 远见 — activate from bench with 0 board slots!) (max 2.2)
-    # Gated by sira_gate so old 奇迹+远见 habits cannot farm shaping without Siracusa!
+    # 5. Bench-active economy/trigger engines (投资人 / 奇迹 / 远见 — activate from bench with 0 board slots!)
+    # Strict breakpoint cutoffs: 投资人 100L (3x on-gain), 奇迹 100L (same-tier shop), 远见 80L (-1 cost) & 150L (-2 cost).
+    # Past 100L, Investor gives zero extra credit for over-stacking or keeping 可露希尔/塞雷娅 on the combat board.
     iv_cnt, iv_tier, iv_lay = _bond_info(bonds, 'investShip')
-    r_iv = 0.15 * min(3, iv_cnt) + (0.45 if (iv_tier >= 1 or iv_cnt >= 3) else 0.0) + 0.60 * min(1.0, iv_lay / 100.0)
+    has_closure = any(e and e[0].startswith('chess_char_5_21_') for e in board)
+    has_saria = any(e and e[0].startswith('chess_char_5_17_') for e in board)
+    has_gold_suzuran = any(e and e[0] == 'chess_char_5_12_b' for e in board)
+    if iv_lay >= 100.0:
+        r_iv = 0.20 * min(3, iv_cnt) + (0.55 if (iv_tier >= 1 or iv_cnt >= 3) else 0.0) + 1.45
+    else:
+        r_iv = (
+            0.20 * min(3, iv_cnt)
+            + (0.55 if (iv_tier >= 1 or iv_cnt >= 3) else 0.0)
+            + 1.00 * min(1.0, iv_lay / 100.0)
+            + (0.25 if (has_closure and has_saria) else 0.0)
+        )
 
     mi_cnt, mi_tier, mi_lay = _bond_info(bonds, 'miraShip')
-    r_mi = (0.20 if (mi_tier >= 1 or mi_cnt >= 2) else 0.0) + 0.30 * min(1.0, mi_lay / 100.0)
+    r_mi = (0.15 if (mi_tier >= 1 or mi_cnt >= 2) else 0.0) + 0.25 * min(1.0, mi_lay / 100.0) + (0.15 if mi_lay >= 100.0 else 0.0)
 
     vi_cnt, vi_tier, vi_lay = _bond_info(bonds, 'visiShip')
-    r_vi = (0.15 if (vi_tier >= 1 or vi_cnt >= 2) else 0.0) + 0.20 * min(1.0, vi_lay / 80.0) + (0.15 if vi_lay >= 150 else 0.0)
+    r_vi = (
+        (0.10 if (vi_tier >= 1 or vi_cnt >= 2) else 0.0)
+        + 0.15 * min(1.0, vi_lay / 80.0)
+        + (0.10 if vi_lay >= 80.0 else 0.0)
+        + 0.10 * min(1.0, max(0.0, vi_lay - 80.0) / 70.0)
+        + (0.15 if vi_lay >= 150.0 else 0.0)
+    )
     r_bench = sira_gate * (r_iv + r_mi + r_vi)
 
-    # 6. Inactive-bond stacking & Morph-transfer stackers (忍冬/锏/哈洛德 转职后被铃兰对着白嫖叠转职盟约，无需激活!) (max 2.0)
+    # 6. Inactive-bond stacking & Pro Morph-transfer stackers (金铃兰 + 谢转忍冬精2 + 叙拉古转锏精2!) (max 3.0)
     inactive_sum = 0.0
     for bid in ('swiftShip', 'kjeragShip', 'victoriaShip', 'indomShip'):
         _, tier, lay = _bond_info(bonds, bid)
@@ -177,10 +195,12 @@ def breakdown(g):
     is_suzuran_band = (g.get('band') == 'band_gain')
     has_stacker = False
     morph_stacker_bonus = 0.0
+    pro_combo_bonus = 0.35 if has_gold_suzuran else 0.0
     for entry in board:
         if not entry or len(entry) < 2:
             continue
         cid, items = entry[0], entry[1] or []
+        is_gold = cid.endswith('_b')
         if any(cid.startswith(p) for p in STACKER_PREFIXES[:3]):  # 忍冬 / 锏 / 哈洛德
             has_stacker = True
             if MORPH_ITEM in items:
@@ -189,13 +209,16 @@ def breakdown(g):
                     if not t_bond:
                         continue
                     _, _, t_lay = _bond_info(bonds, t_bond)
-                    # Extra credit when Suzuran (operator or band_gain) can trigger their on-gain for the transferred bond!
+                    if cid.startswith('chess_char_3_13_') and t_bond == 'kjeragShip':
+                        pro_combo_bonus += 0.90 if is_gold else 0.50
+                    elif cid.startswith('chess_char_6_14_') and t_bond == 'siracusaShip':
+                        pro_combo_bonus += 1.00 if is_gold else 0.55
                     synergy = 1.0 if (has_suzuran or is_suzuran_band) else 0.65
                     sc = synergy * (0.45 + 0.55 * min(1.0, t_lay / 150.0))
                     if sc > morph_stacker_bonus:
                         morph_stacker_bonus = sc
-    r_noact = min(1.0, 0.55 * inactive_sum) + min(1.0, morph_stacker_bonus) + (0.25 if (has_suzuran and has_stacker) else 0.0)
-    r_noact = sira_gate * min(2.0, r_noact)
+    r_noact = min(1.0, 0.55 * inactive_sum) + min(1.0, morph_stacker_bonus) + min(1.5, pro_combo_bonus) + (0.25 if (has_suzuran and has_stacker) else 0.0)
+    r_noact = sira_gate * min(3.0, r_noact)
 
     total = surv_scale * (r_sira + r_mult + r_carry + r_thresh + r_bench + r_noact)
     return {

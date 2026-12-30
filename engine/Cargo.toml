@@ -13,6 +13,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 indexmap = "2"
 half = "2"
+
+[target.'cfg(not(windows))'.dependencies]
 mimalloc = { version = "0.1", default-features = false }
 
 [profile.release]
