@@ -236,11 +236,26 @@ case "$STAGE" in
     [ -f "$INIT" ] || INIT="$ROOT/runs/sira_master/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    export ECON_SIRA_GATE=0.0
-    run_stage "abyss4p_sira" "v0.8-abyss4p-pure" "4p Abyss full pool (6x, 32M-56M) + Abyss waves + 100% real shop, PURE RL gate=0 alpha=0" \
+    # 6x amplified Boss DPS gradient for 4p Abyss full HP pool (32M-56M) so every 1M Boss dmg gives strong PPO signal
+    export ECON_REAL_SURV=5 ECON_REAL_FA=60 ECON_REAL_HC=80
+    export ECON_REAL_TB_FA_MAX=100 ECON_REAL_TB_HC_MAX=200
+    export ECON_SIRA_GATE=0.20
+    run_stage "abyss4p_sira" "v0.8-abyss4p-dps" "4p Abyss full pool (6x, 32M-56M) + 6x Boss DPS gradient (FA=60/HC=80), gate=0.20 alpha=0.0" \
       "$INIT" "$ROOT/runs/sira_abyss4p" \
       "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
-      0.0 0.001 1.5e-5 "${2:-230}" "${3:-400}" "${4:-12}" 40 5
+      0.0 0.002 2.5e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  abyss4p_pure2)
+    INIT="$ROOT/runs/sira_abyss4p/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_REAL_SURV=5 ECON_REAL_FA=60 ECON_REAL_HC=80
+    export ECON_REAL_TB_FA_MAX=100 ECON_REAL_TB_HC_MAX=200
+    export ECON_SIRA_GATE=0.0
+    run_stage "abyss4p_pure2" "v0.9-abyss4p-pure" "4p Abyss full pool (6x, 32M-56M) PURE RL polish (FA=60/HC=80, gate=0.0 alpha=0.0, lr=1e-5)" \
+      "$INIT" "$ROOT/runs/sira_abyss4p_pure2" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.0008 1e-5 "${2:-135}" "${3:-400}" "${4:-12}" 40 5
     ;;
   *)
     echo "Unknown stage: $STAGE"

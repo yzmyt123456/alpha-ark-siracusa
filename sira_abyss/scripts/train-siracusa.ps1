@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("smoke", "stage1", "stage15", "stage15b", "stage15c", "stage16", "sira_rocket", "sira_master", "abyss2p_sira", "abyss4p_sira", "abyss_bridge", "abyss4p_pure", "abyss4p_final", "stage2", "stage2a", "stage2b", "stage2c", "stage3", "stage3a", "stage3b", "stage3c", "all", "watch")]
+    [ValidateSet("smoke", "stage1", "stage15", "stage15b", "stage15c", "stage16", "sira_rocket", "sira_master", "abyss2p_sira", "abyss4p_sira", "abyss4p_pure2", "abyss_bridge", "abyss4p_pure", "abyss4p_final", "stage2", "stage2a", "stage2b", "stage2c", "stage3", "stage3a", "stage3b", "stage3c", "all", "watch")]
     [string]$Stage = "stage15b",
     [int]$Iters = 0,
     [int]$Games = 0,
@@ -41,7 +41,8 @@ $stageMap = @{
     "sira_rocket"   = @{ dir = "runs/sira_rocket";        ver = "v0.5-sira-rocket" }
     "sira_master"   = @{ dir = "runs/sira_master";        ver = "v0.6-sira-master" }
     "abyss2p_sira"  = @{ dir = "runs/sira_abyss2p";       ver = "v0.7-abyss2p-sira" }
-    "abyss4p_sira"  = @{ dir = "runs/sira_abyss4p";       ver = "v0.8-abyss4p-pure" }
+    "abyss4p_sira"  = @{ dir = "runs/sira_abyss4p";       ver = "v0.8-abyss4p-dps" }
+    "abyss4p_pure2" = @{ dir = "runs/sira_abyss4p_pure2"; ver = "v0.9-abyss4p-pure" }
     "abyss_bridge"  = @{ dir = "runs/sira_abyss_bridge";  ver = "v0.6-abyss-bridge" }
     "abyss4p_pure"  = @{ dir = "runs/sira_abyss4p_pure";  ver = "v0.7-abyss4p-pure" }
     "abyss4p_final" = @{ dir = "runs/sira_abyss4p_final"; ver = "v0.8-abyss4p-final" }
