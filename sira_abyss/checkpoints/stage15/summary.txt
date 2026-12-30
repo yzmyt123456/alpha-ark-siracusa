@@ -1,0 +1,25 @@
+=== /mnt/c/weishu/alpha-ark/runs/sira_s15/log.txt (last 8 of 60 iters) ===
+  iter 52 games 400 err 0 R 14.75 median 10.59 dmg 42.37 steps 95581 pl -0.0137 vl 0.038 ev 0.551 ent 1.090 kl 0.0309 klBC 1.109 clip 0.228 46s roll 28s upd 18s [load 0 prep 0 ppo 18] brW 0.309 n 110 cocoon 0.222 fin 0.310 boss_10 0.317 boss_14 0.525 boss_8 0.323 boss_9 0.100 dead 0.268 fa 0.295 hid 0.275 hc 0.090 tb 1.107
+  iter 53 games 400 err 0 R 13.92 median 10.62 dmg 40.77 steps 94559 pl -0.0129 vl 0.038 ev 0.566 ent 1.088 kl 0.0297 klBC 1.143 clip 0.230 45s roll 27s upd 18s [load 0 prep 0 ppo 18] brW 0.277 n 101 cocoon 0.294 fin 0.258 boss_10 0.229 boss_14 0.559 boss_8 0.114 boss_9 0.212 dead 0.300 fa 0.273 hid 0.253 hc 0.065 tb 0.931
+  iter 54 games 400 err 0 R 13.79 median 10.61 dmg 41.64 steps 96163 pl -0.0136 vl 0.042 ev 0.475 ent 1.078 kl 0.0309 klBC 1.162 clip 0.230 46s roll 27s upd 18s [load 0 prep 0 ppo 18] brW 0.284 n 102 cocoon 0.250 fin 0.172 boss_10 0.353 boss_14 0.533 boss_8 0.333 boss_9 0.105 dead 0.275 fa 0.280 hid 0.255 hc 0.068 tb 0.909 | greedy eval 40: R 20.12 median 16.71 dmg 59.32 dead 0.100 fa 0.600 hid 0.425 hc 0.150 tb 2.111
+  iter 55 games 400 err 0 R 14.60 median 11.00 dmg 44.65 steps 95705 pl -0.0128 vl 0.041 ev 0.557 ent 1.057 kl 0.0314 klBC 1.200 clip 0.230 46s roll 27s upd 19s [load 0 prep 0 ppo 18] brW 0.246 n 120 cocoon 0.250 fin 0.231 boss_10 0.237 boss_14 0.375 boss_8 0.250 boss_9 0.163 dead 0.292 fa 0.325 hid 0.300 hc 0.077 tb 1.129
+  iter 56 games 400 err 0 R 14.45 median 10.87 dmg 46.93 steps 96415 pl -0.0131 vl 0.041 ev 0.530 ent 1.045 kl 0.0317 klBC 1.223 clip 0.230 45s roll 27s upd 18s [load 0 prep 0 ppo 18] brW 0.293 n 111 cocoon 0.350 fin 0.256 boss_10 0.268 boss_14 0.467 boss_8 0.333 boss_9 0.094 dead 0.278 fa 0.292 hid 0.278 hc 0.070 tb 0.991
+  iter 57 games 400 err 0 R 16.41 median 12.02 dmg 49.04 steps 97020 pl -0.0130 vl 0.042 ev 0.525 ent 1.036 kl 0.0327 klBC 1.246 clip 0.232 46s roll 29s upd 18s [load 0 prep 0 ppo 18] brW 0.369 n 137 cocoon 0.250 fin 0.457 boss_10 0.277 boss_14 0.691 boss_8 0.286 boss_9 0.167 dead 0.245 fa 0.370 hid 0.343 hc 0.115 tb 1.351
+  iter 58 games 400 err 0 R 14.89 median 11.52 dmg 46.08 steps 94234 pl -0.0137 vl 0.044 ev 0.506 ent 1.066 kl 0.0313 klBC 1.247 clip 0.232 46s roll 27s upd 18s [load 0 prep 0 ppo 18] brW 0.259 n 116 cocoon 0.231 fin 0.273 boss_10 0.150 boss_14 0.491 boss_8 0.162 boss_9 0.107 dead 0.263 fa 0.315 hid 0.290 hc 0.080 tb 1.062
+  iter 59 games 400 err 0 R 14.72 median 10.23 dmg 44.46 steps 94341 pl -0.0144 vl 0.043 ev 0.544 ent 1.088 kl 0.0298 klBC 1.210 clip 0.227 45s roll 27s upd 18s [load 0 prep 0 ppo 17] brW 0.357 n 119 cocoon 0.295 fin 0.342 boss_10 0.421 boss_14 0.571 boss_8 0.319 boss_9 0.138 dead 0.323 fa 0.315 hid 0.297 hc 0.107 tb 1.232 | greedy eval 40: R 22.69 median 20.21 dmg 60.20 dead 0.050 fa 0.625 hid 0.550 hc 0.175 tb 2.389
+=== /dev/shm/ppo_sira_s15/eval/games.json (40 games) ===
+  dead=5.0%  FA_win=62.5%  HC_clear=17.5%  HC_dmg=36.0%  HC_killSec=93.5s (n=7)  shaping=2.42
+  3叙拉古=42.5%  6叙拉古=0.0%  3维多利亚=0.0%  转职大C=42.5%  不点亮叠层=60.0%  迅捷>=229=20.0%  不屈>=205=2.5%
+  关键干员局占比: 贝洛内=7.5%  忍冬=20.0%  斥罪=5.0%  异拉=35.0%  锏=0.0%  魔王=0.0%
+  场下激活率: 投资人=0.0%(>=100:0.0%)  奇迹=5.0%(>=100:0.0%)  远见=0.0%(>=80:0.0%)
+  层数均值(最大): 叙拉古=34(85) 谢拉格=43(394) 维多利亚=0(4) 迅捷=162(301) 不屈=76(246) 投资=0(4) 奇迹=23(97) 远见=7(40)
+  [band_bond] n=20 FA=65.0% HC=10.0% HC_dmg=33.3% killSec=100.5s
+  [band_gain] n=20 FA=60.0% HC=25.0% HC_dmg=38.7% killSec=90.7s
+=== /dev/shm/ppo_sira_s15/roll/games.json (400 games) ===
+  dead=32.2%  FA_win=31.5%  HC_clear=10.8%  HC_dmg=19.7%  HC_killSec=96.0s (n=43)  shaping=1.66
+  3叙拉古=27.8%  6叙拉古=0.0%  3维多利亚=0.2%  转职大C=29.5%  不点亮叠层=32.2%  迅捷>=229=18.2%  不屈>=205=0.8%
+  关键干员局占比: 贝洛内=5.0%  忍冬=22.5%  斥罪=2.2%  异拉=22.8%  锏=0.0%  魔王=1.5%
+  场下激活率: 投资人=0.0%(>=100:0.0%)  奇迹=6.8%(>=100:1.2%)  远见=0.5%(>=80:0.0%)
+  层数均值(最大): 叙拉古=40(239) 谢拉格=69(593) 维多利亚=1(35) 迅捷=161(409) 不屈=47(344) 投资=0(12) 奇迹=29(125) 远见=5(40)
+  [band_bond] n=200 FA=31.5% HC=8.5% HC_dmg=19.1% killSec=98.4s
+  [band_gain] n=200 FA=31.5% HC=13.0% HC_dmg=20.4% killSec=94.4s
