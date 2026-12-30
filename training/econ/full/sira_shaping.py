@@ -80,7 +80,15 @@ def breakdown(g):
     rnd = int(real.get('round') or 0)
     if dead and rnd < 9:
         return {'sira': 0.0, 'mult': 0.0, 'carry': 0.0, 'thresh': 0.0, 'bench': 0.0, 'noact': 0.0, 'total': 0.0}
-    surv_scale = 0.35 if dead else 1.0
+    # Win-multiplied shaping scale: rewards WINNING Siracusa+Multi-Mult builds far more than losing/paper boards
+    if dead:
+        surv_scale = 0.15
+    elif real.get('hcl'):
+        surv_scale = 2.0
+    elif real.get('win'):
+        surv_scale = 1.6
+    else:
+        surv_scale = 0.70
 
     bonds = snap.get('bonds') or {}
     board = snap.get('board') or []

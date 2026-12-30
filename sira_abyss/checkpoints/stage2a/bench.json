@@ -1,0 +1,228 @@
+{
+  "label": "v0.4-stage2a",
+  "net_path": "/mnt/c/weishu/alpha-ark/sira_abyss/checkpoints/stage2a/net_latest",
+  "timestamp": "2026-12-30 22:01:44",
+  "solo1x": {
+    "n": 40,
+    "dead_pct": 42.5,
+    "fa_pct": 7.5,
+    "hc_pct": 0.0,
+    "hc_dmg_pct": 2.6,
+    "hc_max_dmg_pct": 80.3,
+    "kill_sec_avg": null,
+    "kill_sec_min": null,
+    "sira3_pct": 30.0,
+    "sira6_pct": 0.0,
+    "vic3_pct": 0.0,
+    "carry_pct": 32.5,
+    "noact_pct": 0.0,
+    "swift229_pct": 0.0,
+    "indom205_pct": 0.0,
+    "inv_pct": 0.0,
+    "inv100_pct": 0.0,
+    "mira_pct": 12.5,
+    "visi_pct": 0.0,
+    "ops_pct": {
+      "贝洛内": 10.0,
+      "忍冬": 20.0,
+      "斥罪": 20.0,
+      "异拉": 5.0,
+      "锏": 0.0,
+      "魔王": 0.0
+    },
+    "layers": {
+      "叙拉古": [
+        28.9,
+        68
+      ],
+      "谢拉格": [
+        90.7,
+        305
+      ],
+      "维多利亚": [
+        0.5,
+        8
+      ],
+      "迅捷": [
+        105.0,
+        221
+      ],
+      "不屈": [
+        4.0,
+        53
+      ],
+      "投资": [
+        0.0,
+        0
+      ],
+      "奇迹": [
+        36.7,
+        86
+      ],
+      "远见": [
+        0.7,
+        4
+      ]
+    },
+    "by_band": {
+      "band_bond": {
+        "n": 20,
+        "fa_pct": 5.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.4,
+        "kill_sec": null
+      },
+      "band_gain": {
+        "n": 20,
+        "fa_pct": 10.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 4.8,
+        "kill_sec": null
+      }
+    },
+    "top3": [
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": true,
+        "hcl": false,
+        "hc_pct": 80.3,
+        "hc_sec": null,
+        "bonds": "docShip(3人/T2/8层), suntShip(5人/T2/0层), skillfulShip(2人/T1/241层), 谢拉格(3人/T1/148层), emptyShip(2人/T1/0层), 迅捷(1人/T0/190层), 奇迹(0人/T0/70层)",
+        "board": "圣聆初雪★[谢拉格不融冰+伊比利亚骨刺刀] / 灵知★ / 初雪★[变形同构体+谢拉格不融冰] / 铃兰★[雪祀之衣+谢拉格不融冰] / 佩佩[谢拉格不融冰] / 夜莺 / 赫德雷 / 华法琳★"
+      },
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": true,
+        "hcl": false,
+        "hc_pct": 16.5,
+        "hc_sec": null,
+        "bonds": "docShip(3人/T2/55层), 谢拉格(4人/T1/305层), skillfulShip(2人/T1/184层), emptyShip(2人/T1/0层), suntShip(4人/T1/0层), 奇迹(1人/T0/72层), 迅捷(1人/T0/35层)",
+        "board": "圣聆初雪[谢拉格不融冰+谢拉格不融冰] / 耶拉★[炎国短刀+谢拉格不融冰] / 夜莺★[雪祀之衣] / 灵知★[谢拉格不融冰] / 初雪★[谢拉格不融冰+谢拉格不融冰] / 华法琳[聚合急救箱] / 仇白 / 乌啾[虹彩活血饮料]"
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": true,
+        "hcl": false,
+        "hc_pct": 9.0,
+        "hc_sec": null,
+        "bonds": "谢拉格(3人/T1/263层), skillfulShip(3人/T1/223层), arcaneShip(2人/T1/8层), docShip(2人/T1/0层), 迅捷(0人/T0/90层), 奇迹(1人/T0/86层)",
+        "board": "华法琳 / 圣聆初雪[奥术法阵] / 隐德来希[谢拉格不融冰+谢拉格不融冰] / 仇白 / 灵知 / 耶拉★[谢拉格不融冰] / 荒芜拉普兰德 / 铃兰"
+      }
+    ]
+  },
+  "abyss4p": {
+    "n": 60,
+    "dead_pct": 50.0,
+    "fa_pct": 0.0,
+    "hc_pct": 0.0,
+    "hc_dmg_pct": 0.0,
+    "hc_max_dmg_pct": 0.0,
+    "kill_sec_avg": null,
+    "kill_sec_min": null,
+    "sira3_pct": 15.0,
+    "sira6_pct": 1.7,
+    "vic3_pct": 0.0,
+    "carry_pct": 26.7,
+    "noact_pct": 3.3,
+    "swift229_pct": 5.0,
+    "indom205_pct": 0.0,
+    "inv_pct": 0.0,
+    "inv100_pct": 0.0,
+    "mira_pct": 15.0,
+    "visi_pct": 0.0,
+    "ops_pct": {
+      "贝洛内": 11.7,
+      "忍冬": 10.0,
+      "斥罪": 11.7,
+      "异拉": 8.3,
+      "锏": 0.0,
+      "魔王": 0.0
+    },
+    "layers": {
+      "叙拉古": [
+        25.2,
+        118
+      ],
+      "谢拉格": [
+        97.5,
+        322
+      ],
+      "维多利亚": [
+        0.7,
+        4
+      ],
+      "迅捷": [
+        107.9,
+        331
+      ],
+      "不屈": [
+        2.2,
+        16
+      ],
+      "投资": [
+        0.0,
+        0
+      ],
+      "奇迹": [
+        34.5,
+        160
+      ],
+      "远见": [
+        2.0,
+        10
+      ]
+    },
+    "by_band": {
+      "band_bond": {
+        "n": 30,
+        "fa_pct": 0.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      },
+      "band_gain": {
+        "n": 30,
+        "fa_pct": 0.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      }
+    },
+    "top3": [
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "skillfulShip(2人/T1/47层), 叙拉古(3人/T1/10层), preciShip(2人/T1/7层), soloShip(1人/T1/0层), 迅捷(0人/T0/119层), 谢拉格(2人/T0/48层)",
+        "board": "圣聆初雪[精准狙击镜+谢拉格不融冰] / 灵知 / 仇白 / 伺夜[电流维式重锤] / 斥罪[歌利亚头盔] / 拉普兰德 / 承曦格雷伊★[灵巧涡轮手套+伊比利亚骨刺刀]"
+      },
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "迅捷(3人/T1/331层), skillfulShip(2人/T1/128层), 叙拉古(4人/T1/36层), docShip(2人/T1/33层), soloShip(1人/T1/0层), suntShip(3人/T1/0层)",
+        "board": "拉普兰德★ / W★[灵巧涡轮手套] / 陨星[维式重锤+汲取者之喙] / 冻河 / 铃兰 / 华法琳★[可靠怀表] / 奥斯塔[伪装服+聚合急救箱] / 贝洛内"
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "",
+        "board": ""
+      }
+    ]
+  },
+  "elapsed_sec": 8.0
+}

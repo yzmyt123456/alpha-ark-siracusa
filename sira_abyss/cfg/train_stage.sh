@@ -110,38 +110,48 @@ case "$STAGE" in
     [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2a" "v0.4-stage2a" "2p Abyss (3x) + Abyss waves + full adaptive bans, alpha=1.5" \
+    run_stage "stage2a" "v0.4-stage2a" "1p Abyss (1.5x) + Abyss waves + full adaptive bans, win-scaled alpha=1.2" \
       "$INIT" "$ROOT/runs/sira_s2a" \
-      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s2.json" \
-      1.5 0.003 3e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
+      "$CFG/bossrules_s1_1p_abyss.json" "$CFG/curriculum_s2.json" \
+      1.2 0.004 4e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage2b)
     INIT="$ROOT/runs/sira_s2a/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2b" "v0.5-stage2b" "3p Abyss (4.5x) + Abyss waves, alpha=0.5" \
+    run_stage "stage2b" "v0.5-stage2b" "2p Abyss (3x, 13M-28M) + Abyss waves, win-scaled alpha=0.6" \
       "$INIT" "$ROOT/runs/sira_s2b" \
-      "$CFG/bossrules_s25_3p_abyss.json" "$CFG/curriculum_s2.json" \
-      0.5 0.002 2.5e-5 "${2:-160}" "${3:-400}" "${4:-12}" 40 5
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s2.json" \
+      0.6 0.0025 3e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  stage2c)
+    INIT="$ROOT/runs/sira_s2b/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "stage2c" "v0.6-stage2c" "3p Abyss (4.5x, 19M-42M) + Abyss waves, alpha=0.25" \
+      "$INIT" "$ROOT/runs/sira_s2c" \
+      "$CFG/bossrules_s25_3p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.25 0.0018 2.2e-5 "${2:-170}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage3|stage3a)
-    INIT="$ROOT/runs/sira_s2b/state.pt"
+    INIT="$ROOT/runs/sira_s2c/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s2b/state.pt"
     [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s2a/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage3a" "v0.6-stage3a" "4p Abyss full pool (6x, 32M-56M), pure RL alpha=0.0, lr=2e-5" \
+    run_stage "stage3a" "v0.7-stage3a" "4p Abyss full pool (6x, 32M-56M), pure RL alpha=0.0, lr=1.5e-5" \
       "$INIT" "$ROOT/runs/sira_s3a" \
       "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
-      0.0 0.0015 2e-5 "${2:-220}" "${3:-400}" "${4:-12}" 40 5
+      0.0 0.001 1.5e-5 "${2:-250}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage3b)
     INIT="$ROOT/runs/sira_s3a/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage3b" "v0.7-stage3b" "4p Abyss full pool (6x), pure RL speedrun, lr=1.2e-5" \
+    run_stage "stage3b" "v0.8-stage3b" "4p Abyss full pool (6x, 32M-56M), pure RL low-LR polish, lr=7e-6" \
       "$INIT" "$ROOT/runs/sira_s3b" \
       "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
-      0.0 0.001 1.2e-5 "${2:-240}" "${3:-400}" "${4:-12}" 40 5
+      0.0 0.0005 7e-6 "${2:-260}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage3c)
     INIT="$ROOT/runs/sira_s3b/state.pt"
