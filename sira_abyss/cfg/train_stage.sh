@@ -210,6 +210,38 @@ case "$STAGE" in
       "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
       0.0 0.0005 7e-6 "${2:-200}" "${3:-400}" "${4:-12}" 40 5
     ;;
+  sira_master)
+    INIT="$ROOT/runs/sira_s15c/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    export ECON_SIRA_GATE=0.85
+    run_stage "sira_master" "v0.6-sira-master" "1x Solo 100% real full shop, multiplicative Siracusa gate=0.85 + alpha=0.60 (from sira_s15c)" \
+      "$INIT" "$ROOT/runs/sira_master" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s2.json" \
+      0.60 0.005 5e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  abyss2p_sira)
+    INIT="$ROOT/runs/sira_master/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_SIRA_GATE=0.45
+    run_stage "abyss2p_sira" "v0.7-abyss2p-sira" "2p Abyss (3x, 13M-28M) + Abyss waves + 100% real shop, decaying gate=0.45 alpha=0.30" \
+      "$INIT" "$ROOT/runs/sira_abyss2p" \
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.30 0.0025 3e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  abyss4p_sira)
+    INIT="$ROOT/runs/sira_abyss2p/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_master/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_SIRA_GATE=0.0
+    run_stage "abyss4p_sira" "v0.8-abyss4p-pure" "4p Abyss full pool (6x, 32M-56M) + Abyss waves + 100% real shop, PURE RL gate=0 alpha=0" \
+      "$INIT" "$ROOT/runs/sira_abyss4p" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.001 1.5e-5 "${2:-230}" "${3:-400}" "${4:-12}" 40 5
+    ;;
   *)
     echo "Unknown stage: $STAGE"
     exit 2

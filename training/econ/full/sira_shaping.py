@@ -209,6 +209,23 @@ def breakdown(g):
     }
 
 
+def sira_commit(g):
+    """Return Siracusa commitment factor in [0.0, 1.0] for decayable multiplicative Boss-reward gating."""
+    real = g.get('real') or {}
+    snap = real.get('lend') or real.get('l14')
+    if not snap:
+        return 0.0
+    bonds = snap.get('bonds') or {}
+    s_cnt, s_tier, s_lay = _bond_info(bonds, 'siracusaShip')
+    if s_tier >= 2 or s_cnt >= 6:
+        return 1.0
+    if s_tier >= 1 or s_cnt >= 3:
+        return 0.72 + 0.18 * min(1.0, s_lay / 150.0)
+    if s_cnt >= 1:
+        return 0.12 * min(2, s_cnt)
+    return 0.0
+
+
 def bonus(g):
     alpha = float(os.environ.get('ECON_SIRA_ALPHA') or 0.0)
     if alpha <= 0.0:
