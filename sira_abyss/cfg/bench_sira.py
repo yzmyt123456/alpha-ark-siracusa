@@ -35,12 +35,16 @@ OP_KEYS = {
 def load_names():
     sd = json.load(open(os.path.join(CFG, "simdata_sira_v3_1_1_diy_p1.json"), encoding="utf-8"))
     chars = {}
-    for cid, v in (sd.get("chars") or {}).items():
+    for k, v in (sd.get("chess") or {}).items():
+        if not isinstance(v, dict):
+            continue
+        cid = v.get("id") or k.split("|")[0]
         nm = v.get("name") or cid
         chars[cid] = nm + ("★" if cid.endswith("_b") else "")
     items = {}
-    for iid, v in (sd.get("items") or {}).items():
-        items[iid] = v.get("name") or iid
+    for iid, v in ((sd.get("game") or {}).get("items") or {}).items():
+        if isinstance(v, dict):
+            items[iid] = v.get("name") or iid
     return chars, items
 
 

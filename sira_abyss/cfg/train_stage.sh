@@ -96,10 +96,10 @@ case "$STAGE" in
     INIT="$ROOT/runs/sira_s15/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
-    run_stage "stage15b" "v0.3-stage15b" "1x Solo consolidation, 6-Sira/Victoria/Harmony, alpha=0.80" \
+    run_stage "stage15b" "v0.3-stage15b" "1x Solo real-shop generalization (unban 灵巧/助力/炎), 6-Sira/Victoria/Harmony, alpha=1.0" \
       "$INIT" "$ROOT/runs/sira_s15b" \
       "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s15b.json" \
-      0.80 0.005 4.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+      1.0 0.005 5e-5 "${2:-120}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage2|stage2a)
     INIT="$ROOT/runs/sira_s15b/state.pt"
