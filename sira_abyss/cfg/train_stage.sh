@@ -59,13 +59,7 @@ run_stage() {
   export ECON_EVAL_EVERY="$eval_ev"
   "$PY" training/econ/full/attn/ppo_attn.py "$init_pt" "$out_dir" "$iters" "$games" "$jobs"
   "$PY" "$CFG/watch_sira.py" "$out_dir" || true
-  if [ "${SIRA_AUTO_UPLOAD:-1}" = "1" ] && [ "$name" != "smoke" ]; then
-    echo "[$name] Auto-benchmarking & uploading ${ver} to GitHub..."
-    /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -ExecutionPolicy Bypass \
-      -File 'C:\weishu\alpha-ark\sira_abyss\scripts\upload_run.ps1' \
-      -Stage "$name" -RunDir "$out_dir" -Version "$ver" -Notes "$notes" || \
-      echo "[$name] WARNING: GitHub auto-upload failed (run upload_run.ps1 manually to retry)"
-  fi
+  # Note: GitHub auto-benchmark & upload is handled by Windows train-siracusa.ps1 after WSL exits.
 }
 
 case "$STAGE" in
@@ -101,24 +95,34 @@ case "$STAGE" in
       "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s15b.json" \
       1.0 0.005 5e-5 "${2:-120}" "${3:-400}" "${4:-12}" 40 5
     ;;
+  stage15c)
+    INIT="$ROOT/runs/sira_s15/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    run_stage "stage15c" "v0.35-stage15c" "1x Solo Siracusa lock-in on real full shop (alpha=3.0 from sira_s15, anti-relapse)" \
+      "$INIT" "$ROOT/runs/sira_s15c" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s15c.json" \
+      3.0 0.006 5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
   stage2|stage2a)
-    INIT="$ROOT/runs/sira_s15b/state.pt"
+    INIT="$ROOT/runs/sira_s15c/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15b/state.pt"
     [ -f "$INIT" ] || INIT="$ROOT/runs/sira_s15/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2a" "v0.4-stage2a" "2p Abyss (3x) + Abyss waves + full adaptive bans, alpha=0.45" \
+    run_stage "stage2a" "v0.4-stage2a" "2p Abyss (3x) + Abyss waves + full adaptive bans, alpha=1.5" \
       "$INIT" "$ROOT/runs/sira_s2a" \
       "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s2.json" \
-      0.45 0.003 3e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
+      1.5 0.003 3e-5 "${2:-140}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage2b)
     INIT="$ROOT/runs/sira_s2a/state.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
-    run_stage "stage2b" "v0.5-stage2b" "3p Abyss (4.5x) + Abyss waves, alpha=0.20" \
+    run_stage "stage2b" "v0.5-stage2b" "3p Abyss (4.5x) + Abyss waves, alpha=0.5" \
       "$INIT" "$ROOT/runs/sira_s2b" \
       "$CFG/bossrules_s25_3p_abyss.json" "$CFG/curriculum_s2.json" \
-      0.20 0.002 2.5e-5 "${2:-160}" "${3:-400}" "${4:-12}" 40 5
+      0.5 0.002 2.5e-5 "${2:-160}" "${3:-400}" "${4:-12}" 40 5
     ;;
   stage3|stage3a)
     INIT="$ROOT/runs/sira_s2b/state.pt"

@@ -71,38 +71,43 @@ def _bond_info(bonds, bid):
 
 
 def breakdown(g):
-    """Return dict of shaping components (before multiplying by ECON_SIRA_ALPHA). Max raw total <= 12.0."""
+    """Return dict of shaping components (before multiplying by ECON_SIRA_ALPHA). Max raw total <= 14.0."""
     real = g.get('real') or {}
     snap = real.get('lend') or real.get('l14')
-    if not snap or real.get('dead'):
-        return {'sira': 0.0, 'mult': 0.0, 'carry': 0.0, 'thresh': 0.0, 'noact': 0.0, 'total': 0.0}
+    if not snap:
+        return {'sira': 0.0, 'mult': 0.0, 'carry': 0.0, 'thresh': 0.0, 'bench': 0.0, 'noact': 0.0, 'total': 0.0}
+    dead = bool(real.get('dead'))
+    rnd = int(real.get('round') or 0)
+    if dead and rnd < 9:
+        return {'sira': 0.0, 'mult': 0.0, 'carry': 0.0, 'thresh': 0.0, 'bench': 0.0, 'noact': 0.0, 'total': 0.0}
+    surv_scale = 0.35 if dead else 1.0
 
     bonds = snap.get('bonds') or {}
     board = snap.get('board') or []
 
-    # 1. Siracusa core formation & scaling — smooth per-operator staircase 1..6 + 6-Siracusa spike (max 4.5)
+    # 1. Siracusa core formation & scaling — smooth per-operator staircase 1..6 + strong 6-Siracusa spike (max 5.8)
     s_cnt, s_tier, s_lay = _bond_info(bonds, 'siracusaShip')
-    r_sira = 0.30 * min(6, s_cnt)
+    r_sira = 0.35 * min(6, s_cnt)
     if s_tier >= 2 or s_cnt >= 6:
-        r_sira += 1.4
+        r_sira += 2.2
     elif s_tier >= 1 or s_cnt >= 3:
-        r_sira += 0.45
-    r_sira += 1.3 * min(1.0, s_lay / 350.0)
+        r_sira += 0.70
+    r_sira += 1.5 * min(1.0, s_lay / 350.0)
 
-    # Gate secondary/bench shaping on Siracusa commitment so the model cannot farm shaping with pure non-Siracusa builds
-    sira_gate = min(1.0, 0.15 + 0.18 * min(5, s_cnt) + 0.35 * min(1.0, s_lay / 120.0))
+    # Strict Siracusa commitment gate: non-Siracusa relapses (e.g. 灵巧/助力) get almost zero shaping
+    sira_gate = min(1.0, 0.05 + 0.22 * min(5, s_cnt) + 0.30 * min(1.0, s_lay / 120.0))
 
-    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy (max 2.6)
+    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy (max 3.0)
     k_cnt, k_tier, k_lay = _bond_info(bonds, 'kjeragShip')
     v_cnt, v_tier, v_lay = _bond_info(bonds, 'victoriaShip')
     m_cnt, m_tier, _ = _bond_info(bonds, 'maniShip')
     best_m = max(k_lay, v_lay)
     second_m = min(k_lay, v_lay)
     r_mult = sira_gate * (
-        1.6 * min(1.0, best_m / 280.0)
-        + 0.4 * min(1.0, second_m / 180.0)
-        + (0.35 if (v_tier >= 1 or v_cnt >= 3) else 0.0)
-        + (0.25 if (m_tier >= 1 or m_cnt >= 1) and (k_tier >= 1 or v_tier >= 1 or s_tier >= 1) else 0.0)
+        1.5 * min(1.0, best_m / 280.0)
+        + 0.45 * min(1.0, second_m / 180.0)
+        + (0.75 if (v_tier >= 1 or v_cnt >= 3) else 0.12 * min(2, v_cnt))
+        + (0.40 if (m_tier >= 1 or m_cnt >= 1) and (k_tier >= 1 or v_tier >= 1 or s_tier >= 1) else 0.0)
     )
 
     # 3. Multi-multiplier transfer carry & new S1/S2 core carry exploration nudge (max 2.6)
@@ -182,16 +187,16 @@ def breakdown(g):
                     if sc > morph_stacker_bonus:
                         morph_stacker_bonus = sc
     r_noact = min(1.0, 0.55 * inactive_sum) + min(1.0, morph_stacker_bonus) + (0.25 if (has_suzuran and has_stacker) else 0.0)
-    r_noact = min(2.0, r_noact)
+    r_noact = sira_gate * min(2.0, r_noact)
 
-    total = r_sira + r_mult + r_carry + r_thresh + r_bench + r_noact
+    total = surv_scale * (r_sira + r_mult + r_carry + r_thresh + r_bench + r_noact)
     return {
-        'sira': round(r_sira, 3),
-        'mult': round(r_mult, 3),
-        'carry': round(r_carry, 3),
-        'thresh': round(r_thresh, 3),
-        'bench': round(r_bench, 3),
-        'noact': round(r_noact, 3),
+        'sira': round(surv_scale * r_sira, 3),
+        'mult': round(surv_scale * r_mult, 3),
+        'carry': round(surv_scale * r_carry, 3),
+        'thresh': round(surv_scale * r_thresh, 3),
+        'bench': round(surv_scale * r_bench, 3),
+        'noact': round(surv_scale * r_noact, 3),
         'total': round(total, 3),
     }
 
