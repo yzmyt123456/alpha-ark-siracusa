@@ -173,6 +173,43 @@ case "$STAGE" in
       "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
       0.0 0.0005 6e-6 "${2:-220}" "${3:-400}" "${4:-12}" 40 5
     ;;
+  sira_rocket)
+    INIT="$ROOT/runs/sira_s15/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    run_stage "sira_rocket" "v0.5-sira-rocket" "1x Solo Siracusa rocket (from v0.2, 37.5/37.5/25 curriculum mix, win-scaled alpha=1.0)" \
+      "$INIT" "$ROOT/runs/sira_rocket" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_sira_rocket.json" \
+      1.0 0.005 4.5e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  abyss_bridge)
+    INIT="$ROOT/runs/sira_rocket/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "abyss_bridge" "v0.6-abyss-bridge" "2p Abyss (3x, 13M-28M) + Abyss waves, 75% real shop / 25% anchor, win-scaled alpha=0.45" \
+      "$INIT" "$ROOT/runs/sira_abyss_bridge" \
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_sira_bridge.json" \
+      0.45 0.0025 3e-5 "${2:-180}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  abyss4p_pure)
+    INIT="$ROOT/runs/sira_abyss_bridge/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_rocket/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "abyss4p_pure" "v0.7-abyss4p-pure" "4p Abyss full pool (6x, 32M-56M) + Abyss waves, 100% real shop, pure RL alpha=0.0, lr=1.8e-5" \
+      "$INIT" "$ROOT/runs/sira_abyss4p_pure" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.0012 1.8e-5 "${2:-220}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  abyss4p_final)
+    INIT="$ROOT/runs/sira_abyss4p_pure/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    run_stage "abyss4p_final" "v0.8-abyss4p-final" "4p Abyss full pool (6x, 32M-56M), pure RL alpha=0.0 low-LR polish, lr=7e-6" \
+      "$INIT" "$ROOT/runs/sira_abyss4p_final" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.0 0.0005 7e-6 "${2:-200}" "${3:-400}" "${4:-12}" 40 5
+    ;;
   *)
     echo "Unknown stage: $STAGE"
     exit 2
