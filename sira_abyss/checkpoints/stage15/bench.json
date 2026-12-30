@@ -1,0 +1,228 @@
+{
+  "label": "v0.2-stage15",
+  "net_path": "/mnt/c/weishu/alpha-ark/sira_abyss/checkpoints/stage15/net_latest",
+  "timestamp": "2026-12-30 18:07:03",
+  "solo1x": {
+    "n": 40,
+    "dead_pct": 42.5,
+    "fa_pct": 2.5,
+    "hc_pct": 0.0,
+    "hc_dmg_pct": 0.3,
+    "hc_max_dmg_pct": 11.1,
+    "kill_sec_avg": null,
+    "kill_sec_min": null,
+    "sira3_pct": 0.0,
+    "sira6_pct": 0.0,
+    "vic3_pct": 0.0,
+    "carry_pct": 10.0,
+    "noact_pct": 5.0,
+    "swift229_pct": 0.0,
+    "indom205_pct": 0.0,
+    "inv_pct": 0.0,
+    "inv100_pct": 0.0,
+    "mira_pct": 2.5,
+    "visi_pct": 0.0,
+    "ops_pct": {
+      "贝洛内": 0.0,
+      "忍冬": 2.5,
+      "斥罪": 2.5,
+      "异拉": 7.5,
+      "锏": 0.0,
+      "魔王": 0.0
+    },
+    "layers": {
+      "叙拉古": [
+        13.0,
+        39
+      ],
+      "谢拉格": [
+        78.2,
+        293
+      ],
+      "维多利亚": [
+        0.7,
+        4
+      ],
+      "迅捷": [
+        49.7,
+        142
+      ],
+      "不屈": [
+        10.1,
+        128
+      ],
+      "投资": [
+        0.0,
+        0
+      ],
+      "奇迹": [
+        6.9,
+        30
+      ],
+      "远见": [
+        2.0,
+        9
+      ]
+    },
+    "by_band": {
+      "band_bond": {
+        "n": 20,
+        "fa_pct": 0.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      },
+      "band_gain": {
+        "n": 20,
+        "fa_pct": 5.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.6,
+        "kill_sec": null
+      }
+    },
+    "top3": [
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": true,
+        "hcl": false,
+        "hc_pct": 11.1,
+        "hc_sec": null,
+        "bonds": "suntShip(5人/T2/0层), 谢拉格(4人/T1/266层), 迅捷(2人/T1/134层), skillfulShip(2人/T1/132层), arcaneShip(2人/T1/46层), docShip(2人/T1/1层)",
+        "board": "chess_char_4_09_b / chess_char_5_07_a[chess_item_2_04_e_b+chess_item_4_10_e_b] / chess_char_1_17_b[chess_item_4_10_e_b+chess_item_4_10_e_b] / chess_char_4_26_b / chess_char_3_09_b[chess_item_4_10_e_b] / chess_char_6_06_a / chess_char_3_08_b / chess_char_5_12_a"
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "arcaneShip(3人/T2/70层), skillfulShip(2人/T1/149层), 迅捷(2人/T1/96层), 谢拉格(3人/T1/44层), suntShip(4人/T1/0层)",
+        "board": "chess_char_5_25_a / chess_char_5_07_a[chess_item_2_04_e_b+chess_item_2_04_e_a] / chess_char_1_17_b[chess_item_2_04_e_b+chess_item_3_07_e_b] / chess_char_3_08_b / chess_char_4_09_a / chess_char_4_24_b[chess_item_4_10_e_b+chess_item_3_14_e_a] / chess_char_6_08_a[chess_item_4_10_e_b] / chess_char_4_26_b"
+      },
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "",
+        "board": ""
+      }
+    ]
+  },
+  "abyss4p": {
+    "n": 60,
+    "dead_pct": 76.7,
+    "fa_pct": 0.0,
+    "hc_pct": 0.0,
+    "hc_dmg_pct": 0.0,
+    "hc_max_dmg_pct": 0.0,
+    "kill_sec_avg": null,
+    "kill_sec_min": null,
+    "sira3_pct": 0.0,
+    "sira6_pct": 0.0,
+    "vic3_pct": 0.0,
+    "carry_pct": 0.0,
+    "noact_pct": 1.7,
+    "swift229_pct": 0.0,
+    "indom205_pct": 0.0,
+    "inv_pct": 0.0,
+    "inv100_pct": 0.0,
+    "mira_pct": 3.3,
+    "visi_pct": 0.0,
+    "ops_pct": {
+      "贝洛内": 0.0,
+      "忍冬": 0.0,
+      "斥罪": 0.0,
+      "异拉": 0.0,
+      "锏": 0.0,
+      "魔王": 0.0
+    },
+    "layers": {
+      "叙拉古": [
+        18.2,
+        60
+      ],
+      "谢拉格": [
+        146.4,
+        353
+      ],
+      "维多利亚": [
+        1.1,
+        8
+      ],
+      "迅捷": [
+        45.8,
+        103
+      ],
+      "不屈": [
+        2.4,
+        7
+      ],
+      "投资": [
+        0.0,
+        0
+      ],
+      "奇迹": [
+        11.5,
+        59
+      ],
+      "远见": [
+        2.0,
+        5
+      ]
+    },
+    "by_band": {
+      "band_bond": {
+        "n": 30,
+        "fa_pct": 0.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      },
+      "band_gain": {
+        "n": 30,
+        "fa_pct": 0.0,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      }
+    },
+    "top3": [
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "arcaneShip(3人/T2/20层), 谢拉格(3人/T1/353层), 迅捷(2人/T1/77层), skillfulShip(2人/T1/52层), emptyShip(2人/T1/0层)",
+        "board": "chess_char_1_09_b[chess_item_1_07_e_a] / chess_char_5_25_a[chess_item_3_07_e_a] / chess_char_5_07_a[chess_item_3_12_e_a+chess_item_4_10_e_b] / chess_char_4_22_a / chess_char_3_09_a / chess_char_5_07_a[chess_item_3_14_e_b] / chess_char_5_08_a / chess_char_4_24_a"
+      },
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "",
+        "board": ""
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "",
+        "board": ""
+      }
+    ]
+  },
+  "elapsed_sec": 6.9
+}
