@@ -71,17 +71,30 @@ def _bond_info(bonds, bid):
 
 
 def _crutch_mult(bonds, s_tier, s_lay):
-    """When ECON_SIRA_PURITY=1, slash reward for Precision/Arcane/Skillful crutch relapses under SH_STRICT_BANS=0."""
+    """When ECON_SIRA_PURITY=1, zero out reward for Precision/Arcane/Skillful crutch relapses under SH_STRICT_BANS=0."""
     if float(os.environ.get('ECON_SIRA_PURITY') or 0.0) <= 0.0:
         return 1.0
     _, p_tier, p_lay = _bond_info(bonds, 'preciShip')
     _, a_tier, a_lay = _bond_info(bonds, 'arcaneShip')
     _, sk_tier, sk_lay = _bond_info(bonds, 'skillfulShip')
     if p_tier >= 2 or a_tier >= 2 or sk_tier >= 2:
-        return 0.55 if s_tier >= 2 else 0.08
+        return 0.50 if s_tier >= 2 else 0.0
     if (p_tier >= 1 or sk_tier >= 1) and (p_lay + sk_lay > max(60.0, s_lay * 1.4)):
-        return 0.65 if s_tier >= 2 else 0.25
+        return 0.65 if s_tier >= 2 else 0.15
     return 1.0
+
+
+def purity_gate(g):
+    """Strict multiplicative gate on ALL Boss/HC reward (closes the (1-SIRA_GATE) loophole for Precision-3)."""
+    if float(os.environ.get('ECON_SIRA_PURITY') or 0.0) <= 0.0:
+        return 1.0
+    real = g.get('real') or {}
+    snap = real.get('lend') or real.get('l14')
+    if not snap:
+        return 1.0
+    bonds = snap.get('bonds') or {}
+    _, s_tier, s_lay = _bond_info(bonds, 'siracusaShip')
+    return _crutch_mult(bonds, s_tier, s_lay)
 
 
 def breakdown(g):
@@ -119,7 +132,9 @@ def breakdown(g):
     # Strict Siracusa commitment gate: non-Siracusa relapses (e.g. 灵巧/助力) get almost zero shaping
     sira_gate = min(1.0, 0.05 + 0.22 * min(5, s_cnt) + 0.30 * min(1.0, s_lay / 120.0))
 
-    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy (max 4.5)
+    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy
+    #    Smooth 0->1->2->3 per-unit ramp so PPO immediately rewards picking up the first Kjerag/Victoria units,
+    #    then spikes strongly on 3-unit activation & high layers!
     k_cnt, k_tier, k_lay = _bond_info(bonds, 'kjeragShip')
     v_cnt, v_tier, v_lay = _bond_info(bonds, 'victoriaShip')
     m_cnt, m_tier, _ = _bond_info(bonds, 'maniShip')
@@ -127,28 +142,36 @@ def breakdown(g):
     second_m = min(k_lay, v_lay)
     k_act = (k_tier >= 1 or k_cnt >= 3)
     v_act = (v_tier >= 1 or v_cnt >= 3)
-    mult_act_bonus = (1.25 if (k_act or v_act) else 0.25 * min(2, max(k_cnt, v_cnt))) + (0.60 if (k_act and v_act) else 0.0)
+    mult_ramp = 1.20 * min(3, max(k_cnt, v_cnt))
+    mult_act_bonus = (3.50 if (k_act or v_act) else 0.0) + (1.50 if (k_act and v_act) else 0.0)
     r_mult = sira_gate * (
-        1.65 * min(1.0, best_m / 260.0)
-        + 0.50 * min(1.0, second_m / 180.0)
+        mult_ramp
         + mult_act_bonus
-        + (0.55 if (m_tier >= 1 or m_cnt >= 1) and (k_act or v_act or s_tier >= 1) else 0.0)
+        + 2.40 * min(1.0, best_m / 260.0)
+        + 0.70 * min(1.0, second_m / 180.0)
+        + (1.20 if (m_tier >= 1 or m_cnt >= 1) and (k_act or v_act or s_tier >= 1) else 0.0)
     )
 
-    # 3. Multi-multiplier transfer carry & new S1/S2 core carry exploration nudge (max 2.6)
-    #    Helps break v0.3.2's negative buy prior on 贝洛内S1 / 斥罪S1 / 异拉S2 / 锏S1 / 魔王S2 (decays to 0 in Stage 3)
+    # 3. Multi-multiplier transfer carry, multi-Bellone stacking & Lv5/Lv6 tech ramp
+    #    Breaks Lv4 reroll local optimum so PPO unlocks 5/6-cost carries (贝洛内/异拉/锏/魔王/缪尔赛思/老鲤/可露希尔/银灰/初雪/维娜)
     best_carry = 0.0
     carry_presence = 0.0
     seen_carries = set()
+    bellone_gold = 0
+    bellone_norm = 0
     for entry in board:
         if not entry or len(entry) < 2:
             continue
         cid, items = entry[0], entry[1] or []
+        if cid == 'chess_char_5_13_b':
+            bellone_gold += 1
+        elif cid == 'chess_char_5_13_a':
+            bellone_norm += 1
         pref = cid[:-2] if cid.endswith(('_a', '_b')) else cid
         if pref in ('chess_char_5_13', 'chess_char_4_16', 'chess_char_6_06', 'chess_char_6_14', 'chess_char_6_12'):
             if pref not in seen_carries:
                 seen_carries.add(pref)
-                carry_presence += 0.28 if cid.endswith('_b') else 0.16
+                carry_presence += 0.50 if cid.endswith('_b') else 0.25
         if not any(cid.startswith(p) for p in CARRY_PREFIXES):
             continue
         if MORPH_ITEM not in items:
@@ -162,31 +185,39 @@ def breakdown(g):
             score = mult_w * (0.9 + 1.3 * min(1.0, t_lay / 220.0))
             if score > best_carry:
                 best_carry = score
-    r_carry = min(2.0, best_carry) + min(0.8, carry_presence)
+    # Extra reward for stacking 2-3 golden Bellones (user dream spec)
+    extra_bellone = min(1.6, 0.80 * max(0, bellone_gold - 1) + 0.25 * max(0, bellone_gold + bellone_norm - 1))
+    shop_lvl = int(real.get('lvl') or 0)
+    # Balanced Lv5/Lv6 tech bonus when alive at R14+ (supports 5/6-cost carries without distorting v23 economy)
+    r_tech = 0.0 if dead else (sira_gate * (1.50 if shop_lvl >= 6 else (0.70 if shop_lvl >= 5 else 0.0)))
+    r_carry = min(2.2, best_carry) + min(1.6, carry_presence) + extra_bellone + r_tech
 
-    # 4. High-threshold breakpoint bonds: Swift (229L = 100%), Indomitable (205L = 100%) (max 3.0)
+    # 4. High-threshold breakpoint bonds: Swift (229L = 100%, activated), Indomitable (205L = 100%)
     _, sw_tier, sw_lay = _bond_info(bonds, 'swiftShip')
-    r_sw = 1.1 * min(1.0, sw_lay / 229.0) + (0.2 if sw_lay >= 40 else 0.0) + (0.5 if sw_lay >= 229 else 0.0)
+    r_sw = (
+        1.6 * min(1.0, sw_lay / 229.0)
+        + (0.3 if sw_lay >= 40 else 0.0)
+        + (1.2 if sw_lay >= 229 else 0.0)
+        + (0.80 if (sw_tier >= 1 and sw_lay >= 80) else 0.0)
+    )
 
     _, in_tier, in_lay = _bond_info(bonds, 'indomShip')
     r_in = 0.8 * min(1.0, in_lay / 205.0) + (0.4 if in_lay >= 205 else 0.0)
     r_thresh = sira_gate * (r_sw + r_in)
 
     # 5. Bench-active economy/trigger engines (投资人 / 奇迹 / 远见 — activate from bench with 0 board slots!)
-    # Mandatory 3/3 Investor activation (instant 2x on-gain: 2x Morph, 6x free refreshes, 2x stackers) gets the biggest reward;
-    # pushing to 100L (3x) is rewarded opportunistically without forcing 可露希尔/塞雷娅 board slots!
     iv_cnt, iv_tier, iv_lay = _bond_info(bonds, 'investShip')
     has_gold_suzuran = any(e and e[0] == 'chess_char_5_12_b' for e in board)
     iv_active = (iv_tier >= 1 or iv_cnt >= 3)
     r_iv = (
-        0.45 * min(3, iv_cnt)
-        + (1.80 if iv_active else 0.0)
-        + 0.65 * min(1.0, iv_lay / 100.0)
-        + (0.55 if (iv_active and iv_lay >= 100.0) else 0.0)
+        0.90 * min(3, iv_cnt)
+        + (2.60 if iv_active else 0.0)
+        + 0.90 * min(1.0, iv_lay / 100.0)
+        + (0.90 if (iv_active and iv_lay >= 100.0) else 0.0)
     )
     # Synergy bonus for combining 6-Siracusa with Investor (2x engine) and/or Kjerag/Victoria (2nd multiplier)
     if (s_tier >= 2 or s_cnt >= 6) and (iv_active or k_act or v_act):
-        r_iv += 1.00 if (iv_active and (k_act or v_act)) else 0.55
+        r_iv += 2.20 if (iv_active and (k_act or v_act)) else 1.00
 
     mi_cnt, mi_tier, mi_lay = _bond_info(bonds, 'miraShip')
     r_mi = (0.15 if (mi_tier >= 1 or mi_cnt >= 2) else 0.0) + 0.25 * min(1.0, mi_lay / 100.0) + (0.15 if mi_lay >= 100.0 else 0.0)

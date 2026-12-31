@@ -1690,8 +1690,8 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
             // 魔王: 调和 +1 (5叙+魔王=6叙, 偷开被Ban谢/维!) + +10/+20 all core bonds!
             sc += if is_gold_done && for_buy { 0.4 } else { 3.2 };
         } else if id.starts_with("chess_char_5_13_") {
-            // 贝洛内 S1: primary multi-multiplier Siracusa carry!
-            sc += if is_gold_done && for_buy { 0.5 } else { 2.9 };
+            // 贝洛内 S1: primary multi-multiplier Siracusa carry — allow stacking 2-3 golden Bellones!
+            sc += if is_gold_done && for_buy { 2.6 } else { 3.1 };
         }
         // 2. Investor Economic Engine:
         //    - Activating 3/3 Investor (0 board slots via bench -> instant 2x on-gain!) is MANDATORY TOP PRIORITY.
@@ -1888,16 +1888,16 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                 }
             }
             crate::econ::cands::Act::Level => {
-                // Balanced 二本叙 -> L4(6-Sira) -> L5/L6(金铃兰/缪尔赛思/锏/魔王) pacing
+                // Safe L5/L6 push (only when healthy & funded) for 5/6-cost carries & Investor engine!
                 let lv = g.shop.level;
                 if g.round >= 2 && lv < 2 {
-                    logits[k] += s * 0.85;
-                } else if g.round >= 7 && lv < 4 {
-                    logits[k] += s * 1.0;
-                } else if g.round >= 9 && lv < 5 {
                     logits[k] += s * 1.1;
-                } else if g.round >= 11 && lv < 6 {
-                    logits[k] += s * 0.9;
+                } else if g.round >= 6 && lv < 4 && !early_or_low_lp && g.funds >= 6.0 {
+                    logits[k] += s * 1.4;
+                } else if g.round >= 8 && lv < 5 && !early_or_low_lp && g.funds >= 8.0 {
+                    logits[k] += s * 1.8;
+                } else if g.round >= 10 && lv < 6 && !early_or_low_lp && g.funds >= 10.0 {
+                    logits[k] += s * 1.8;
                 }
             }
             crate::econ::cands::Act::Field(u) => {

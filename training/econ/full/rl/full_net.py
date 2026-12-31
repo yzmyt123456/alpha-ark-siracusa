@@ -34,7 +34,8 @@ def game_R(g):
         s = real_reward.survived(real)
         surv_r = real_reward.SURV * s * (s + 1) / (real_reward.N * (real_reward.N + 1))
         boss_r = max(0.0, r - surv_r)
-        r = surv_r + boss_r * ((1.0 - SIRA_GATE) + SIRA_GATE * sira_shaping.sira_commit(g))
+        pg = sira_shaping.purity_gate(g)
+        r = surv_r + boss_r * pg * ((1.0 - SIRA_GATE) + SIRA_GATE * sira_shaping.sira_commit(g))
     if SIRA_ALPHA > 0: r += sira_shaping.bonus(g)
     return r
 

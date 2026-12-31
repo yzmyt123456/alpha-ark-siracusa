@@ -300,8 +300,133 @@ case "$STAGE" in
       "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
       0.85 0.008 4.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
     ;;
-  pure_sira_2p)
-    INIT="$ROOT/runs/sira_pure_1x/state.pt"
+  v23_s1_1p)
+    INIT="$ROOT/models/siracusa_v23_base.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_GEN_RS_NORMAL="$ROOT/models/siracusa-gen3.genrs"
+    export ECON_GEN_RS="$ROOT/models/siracusa-told1.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.80
+    export ECON_VWARM=4
+    export ECON_KLC=0.0005
+    export ECON_REAL_SURV=8 ECON_REAL_FA=20 ECON_REAL_HC=40
+    export ECON_REAL_TB_FA_MAX=45 ECON_REAL_TB_HC_MAX=120
+    run_stage "v23_s1_1p" "v0.96-v23-s1-1p" "JayziLi siracusa-v23 warmstart + gen3/told1 dual placement -> 1p Abyss waves + Suzuran/Chiave dual-band + Kjerag/Victoria 2nd multiplier + 3/3 Investor (VWARM=4, alpha=0.75)" \
+      "$INIT" "$ROOT/runs/sira_v23_s1_1p" \
+      "$CFG/bossrules_s1_1p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.75 0.004 2.0e-5 "${2:-60}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  v23_s2_2p)
+    INIT="$ROOT/runs/sira_v23_s1_1p/net_059.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_v23_s1_1p_v096/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_GEN_RS_NORMAL="$ROOT/models/siracusa-gen3.genrs"
+    export ECON_GEN_RS="$ROOT/models/siracusa-told1.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.70
+    export ECON_VWARM=3
+    export ECON_KLC=0.0
+    export ECON_REAL_SURV=8 ECON_REAL_FA=35 ECON_REAL_HC=65
+    export ECON_REAL_TB_FA_MAX=70 ECON_REAL_TB_HC_MAX=180
+    run_stage "v23_s2_2p" "v0.97-v23-s2-2p" "v23-evolved 2p Abyss (3x, 13M-28M) + gen3/told1 + Kjerag/Victoria 2nd multiplier + Investor + multi-Bellone (KLC=0, VWARM=3, alpha=0.55, ent=0.0045)" \
+      "$INIT" "$ROOT/runs/sira_v23_s2_2p" \
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.55 0.0045 2.0e-5 "${2:-80}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  v23_s3_4p)
+    INIT="$ROOT/runs/sira_v23_s2_2p/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_v23_s1_1p/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_GEN_RS_NORMAL="$ROOT/models/siracusa-gen3.genrs"
+    export ECON_GEN_RS="$ROOT/models/siracusa-told1.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.30
+    export ECON_VWARM=2
+    export ECON_KLC=0.0002
+    export ECON_REAL_SURV=6 ECON_REAL_FA=60 ECON_REAL_HC=80
+    export ECON_REAL_TB_FA_MAX=100 ECON_REAL_TB_HC_MAX=200
+    run_stage "v23_s3_4p" "v0.98-v23-s3-4p" "v23-evolved 4p Abyss full pool (6x, 32M-56M) speedkill + gen3/told1 (alpha=0.15)" \
+      "$INIT" "$ROOT/runs/sira_v23_s3_4p" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.15 0.0015 1.2e-5 "${2:-120}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_lv6_v2)
+    INIT="$ROOT/runs/sira_pure_1x_lv6/net_014.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_pure_1x_v094/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.90
+    export ECON_VWARM=2
+    export ECON_KLC=0.0
+    run_stage "pure_sira_lv6_v2" "v0.95-pure-sira-lv6-v2" "Pure 6-Siracusa Lv5/Lv6 + Investor + Kjerag/Vic strong-gradient ascension (from lv6_it14: 67.5% 6-Sira, 72.5% FA, 0% Precision; VWARM=2, alpha=1.0, ent=0.0065)" \
+      "$INIT" "$ROOT/runs/sira_pure_lv6_v2" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
+      1.0 0.0065 4.0e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_strict)
+    INIT="$ROOT/runs/sira_pure_v093/net_024.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_v23_bc_v093/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.90
+    export ECON_VWARM=3
+    export ECON_KLC=0.0
+    run_stage "pure_sira_strict" "v0.95-pure-sira-strict" "Strict zero-loophole purity_gate (pg=0.0 on Precision3/Arcane3/Skillful4) from v093_it24 (82.5% Lv5/6 + ent=0.60 + 45% HC, VWARM=3, KLC=0, alpha=1.2)" \
+      "$INIT" "$ROOT/runs/sira_pure_strict" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
+      1.2 0.007 3.0e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_v093)
+    INIT="$ROOT/sira_abyss/checkpoints/sira_v23_bc_v093/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.90
+    export ECON_VWARM=4
+    export ECON_KLC=0.0005
+    run_stage "pure_sira_v093" "v0.95-pure-sira-v093" "Pure Siracusa from v0.93-v23-bc with ECON_VWARM=4 critic warmup (prevents KL=0.56 BC shock, keeps Lv5/6 + HC kill, purges Precision via purity=1, gate=0.90, alpha=1.0, ent=0.005, lr=2.5e-5)" \
+      "$INIT" "$ROOT/runs/sira_pure_v093" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
+      1.0 0.005 2.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_1x_lv6)
+    INIT="$ROOT/sira_abyss/checkpoints/sira_pure_1x_v094/net_latest.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_pure_1x/net_099.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.90
+    export ECON_KLC=0.0
+    run_stage "pure_sira_1x_lv6" "v0.95-pure-sira-lv6" "Pure Siracusa Lv5/Lv6 + Investor + Kjerag/Vic + 1x HC speedkill ascension (from v0.94 fresh optim, purity=1, gate=0.90, alpha=0.80, ent=0.010)" \
+      "$INIT" "$ROOT/runs/sira_pure_1x_lv6" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
+      0.80 0.010 4.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_1p)
+    INIT="$ROOT/runs/sira_pure_1x_lv6/state.pt"
     [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_pure_1x_v094/net_latest.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
@@ -309,14 +434,33 @@ case "$STAGE" in
     export ECON_GEN_MODE=b
     export ECON_AUTO_FACE=1
     export ECON_SIRA_PURITY=1
-    export ECON_SIRA_GATE=0.80
+    export ECON_SIRA_GATE=0.85
+    export ECON_REAL_SURV=8 ECON_REAL_FA=25 ECON_REAL_HC=50
+    export ECON_REAL_TB_FA_MAX=50 ECON_REAL_TB_HC_MAX=140
+    export ECON_KLC=0.0
+    run_stage "pure_sira_1p" "v0.955-pure-sira-1p" "Pure Siracusa 1p Abyss (1.5x) + multi_abyss waves bridge (from lv6, purity=1, gate=0.85, alpha=0.70)" \
+      "$INIT" "$ROOT/runs/sira_pure_1p" \
+      "$CFG/bossrules_s1_1p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.70 0.005 3.5e-5 "${2:-80}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_2p)
+    INIT="$ROOT/runs/sira_pure_1p/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/runs/sira_pure_1x_lv6/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_pure_1x_v094/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.75
     export ECON_REAL_SURV=8 ECON_REAL_FA=35 ECON_REAL_HC=65
     export ECON_REAL_TB_FA_MAX=70 ECON_REAL_TB_HC_MAX=180
     export ECON_KLC=0.0
-    run_stage "pure_sira_2p" "v0.95-pure-sira-2p" "Pure Siracusa 2p Abyss (3x, 13M-28M) multi-multiplier + Investor ramp (from v0.94, v0.4.0 + p0.3.0 + AUTO_FACE=1, purity=1, gate=0.80, alpha=0.70)" \
+    run_stage "pure_sira_2p" "v0.96-pure-sira-2p" "Pure Siracusa 2p Abyss (3x, 13M-28M) multi-multiplier + Investor ramp (purity=1, gate=0.75, alpha=0.55)" \
       "$INIT" "$ROOT/runs/sira_pure_2p" \
       "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
-      0.70 0.0055 3.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+      0.55 0.0035 3e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
     ;;
   pure_sira_4p)
     INIT="$ROOT/runs/sira_pure_2p/state.pt"
