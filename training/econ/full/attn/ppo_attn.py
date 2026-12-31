@@ -433,7 +433,16 @@ def paths(g):
     nT = b['nT']; trunk = np.arange(s, s + nT)
     out = [(np.arange(s, s + n), game_R(g), float(b['w0']))]
     for x in b['x']:
-        out.append((np.concatenate([trunk, np.arange(x['start'], x['start'] + x['n'])]), full_net.real_reward.reward(x['real']), float(x['w'])))
+        xr = x['real']
+        if full_net.SIRA_ALPHA > 0 or full_net.SIRA_GATE > 0:
+            gr = g.get('real') or {}
+            merged = dict(xr)
+            if not merged.get('lend') and gr.get('lend'): merged['lend'] = gr['lend']
+            if not merged.get('l14') and gr.get('l14'): merged['l14'] = gr['l14']
+            br_r = game_R({'real': merged, 'band': g.get('band')})
+        else:
+            br_r = full_net.real_reward.reward(xr)
+        out.append((np.concatenate([trunk, np.arange(x['start'], x['start'] + x['n'])]), br_r, float(x['w'])))
     return out, nT
 
 

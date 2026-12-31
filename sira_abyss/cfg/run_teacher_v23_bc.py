@@ -43,7 +43,7 @@ def make_env(sock: str, overrides: dict) -> dict:
         "ECON_LINEUP14": "1",
         "ECON_POTENTIAL": "1",
         "ECON_CULTIVATE": "6=3,*=0",
-        "ECON_GEN_RS": str(ROOT / "models/placement-v0.2.0.genrs"),
+        "ECON_GEN_RS": str(ROOT / "models/placement-v0.3.0.genrs"),
         "ECON_GEN_MODE": "b",
         "ECON_MODE": "mode_single_20",
         "SH_BIN": str(CFG / "sh_env_sira"),
@@ -236,6 +236,7 @@ def main():
     ap.add_argument("--kl-anchor", type=float, default=0.05)
     ap.add_argument("--jobs", type=int, default=12)
     ap.add_argument("--reuse-demos", action="store_true")
+    ap.add_argument("--no-anchor", action="store_true")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -269,12 +270,13 @@ def main():
         cur_s3 = str(CFG / "curriculum_s3.json")
 
         specs = [
-            ("solo_t18_g1", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "1.8"}, 640, 9950000, "1", False),
-            ("solo_t18_g0", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "1.8"}, 480, 9951000, "0", False),
-            ("solo_t22_g0", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "2.2"}, 560, 9952000, "0", False),
-            ("abyss2p_t18", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": abyss2p_boss, "SH_ENEMY_BUFFS": abyss_buffs, "ECON_SIRA_TEACHER": "1.8"}, 480, 9953000, "1", False),
-            ("anchor_solo", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "0"}, 60, 9954000, "1", True),
+            ("solo_t18_g1", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "1.8"}, 640, 9960000, "1", False),
+            ("solo_t18_g0", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "1.8"}, 480, 9961000, "0", False),
+            ("solo_t22_g0", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "2.2"}, 560, 9962000, "0", False),
+            ("abyss2p_t18", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": abyss2p_boss, "SH_ENEMY_BUFFS": abyss_buffs, "ECON_SIRA_TEACHER": "1.8"}, 480, 9963000, "1", False),
         ]
+        if not args.no_anchor:
+            specs.append(("anchor_solo", {"SH_CURRICULUM": cur_s3, "SH_BOSSRULES": solo_boss, "SH_ENEMY_BUFFS": solo_buffs, "ECON_SIRA_TEACHER": "0"}, 60, 9964000, "1", True))
 
         shards = []
         for name, ov, games, seed, greedy, is_anchor in specs:

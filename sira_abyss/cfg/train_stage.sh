@@ -285,7 +285,8 @@ case "$STAGE" in
       0.80 0.0015 2e-5 "${2:-65}" "${3:-400}" "${4:-12}" 40 5
     ;;
   pure_sira_1x)
-    INIT="$ROOT/sira_abyss/checkpoints/sira_v23_bc_v093/net_latest.pt"
+    INIT="$ROOT/runs/sira_bc_pure/net_bc_v23.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_v23_bc_v093/net_latest.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
     export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
@@ -294,7 +295,7 @@ case "$STAGE" in
     export ECON_SIRA_PURITY=1
     export ECON_SIRA_GATE=0.95
     export ECON_KLC=0.0
-    run_stage "pure_sira_1x" "v0.94-pure-sira-1x" "Pure Siracusa anti-Precision PPO on 1x Solo (v0.4.0 + placement-v0.3.0 + AUTO_FACE=1, purity=1, gate=0.95, alpha=0.85, KL=0)" \
+    run_stage "pure_sira_1x" "v0.94-pure-sira-1x" "Pure Siracusa anti-Precision PPO on 1x Solo (from pure-Sira BC + v0.4.0 + placement-v0.3.0 + AUTO_FACE=1, purity=1, gate=0.95, alpha=0.85, KL=0)" \
       "$INIT" "$ROOT/runs/sira_pure_1x" \
       "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
       0.85 0.008 4.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
