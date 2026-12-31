@@ -70,6 +70,20 @@ def _bond_info(bonds, bid):
     return int(v[0]), int(v[1]), float(v[2])
 
 
+def _crutch_mult(bonds, s_tier, s_lay):
+    """When ECON_SIRA_PURITY=1, slash reward for Precision/Arcane/Skillful crutch relapses under SH_STRICT_BANS=0."""
+    if float(os.environ.get('ECON_SIRA_PURITY') or 0.0) <= 0.0:
+        return 1.0
+    _, p_tier, p_lay = _bond_info(bonds, 'preciShip')
+    _, a_tier, a_lay = _bond_info(bonds, 'arcaneShip')
+    _, sk_tier, sk_lay = _bond_info(bonds, 'skillfulShip')
+    if p_tier >= 2 or a_tier >= 2 or sk_tier >= 2:
+        return 0.55 if s_tier >= 2 else 0.08
+    if (p_tier >= 1 or sk_tier >= 1) and (p_lay + sk_lay > max(60.0, s_lay * 1.4)):
+        return 0.65 if s_tier >= 2 else 0.25
+    return 1.0
+
+
 def breakdown(g):
     """Return dict of shaping components (before multiplying by ECON_SIRA_ALPHA). Max raw total <= 14.0."""
     real = g.get('real') or {}
@@ -218,14 +232,16 @@ def breakdown(g):
     r_noact = min(1.0, 0.55 * inactive_sum) + min(1.0, morph_stacker_bonus) + min(1.5, pro_combo_bonus) + (0.25 if (has_suzuran and has_stacker) else 0.0)
     r_noact = sira_gate * min(3.0, r_noact)
 
-    total = surv_scale * (r_sira + r_mult + r_carry + r_thresh + r_bench + r_noact)
+    cm = _crutch_mult(bonds, s_tier, s_lay)
+    scale = surv_scale * cm
+    total = scale * (r_sira + r_mult + r_carry + r_thresh + r_bench + r_noact)
     return {
-        'sira': round(surv_scale * r_sira, 3),
-        'mult': round(surv_scale * r_mult, 3),
-        'carry': round(surv_scale * r_carry, 3),
-        'thresh': round(surv_scale * r_thresh, 3),
-        'bench': round(surv_scale * r_bench, 3),
-        'noact': round(surv_scale * r_noact, 3),
+        'sira': round(scale * r_sira, 3),
+        'mult': round(scale * r_mult, 3),
+        'carry': round(scale * r_carry, 3),
+        'thresh': round(scale * r_thresh, 3),
+        'bench': round(scale * r_bench, 3),
+        'noact': round(scale * r_noact, 3),
         'total': round(total, 3),
     }
 
@@ -238,12 +254,17 @@ def sira_commit(g):
         return 0.0
     bonds = snap.get('bonds') or {}
     s_cnt, s_tier, s_lay = _bond_info(bonds, 'siracusaShip')
+    cm = _crutch_mult(bonds, s_tier, s_lay)
     if s_tier >= 2 or s_cnt >= 6:
-        return 1.0
+        return 1.0 * cm
     if s_tier >= 1 or s_cnt >= 3:
-        return 0.72 + 0.18 * min(1.0, s_lay / 150.0)
+        if float(os.environ.get('ECON_SIRA_PURITY') or 0.0) > 0.0:
+            base = 0.35 + 0.50 * min(1.0, s_lay / 200.0)
+        else:
+            base = 0.72 + 0.18 * min(1.0, s_lay / 150.0)
+        return base * cm
     if s_cnt >= 1:
-        return 0.12 * min(2, s_cnt)
+        return 0.10 * min(2, s_cnt) * cm
     return 0.0
 
 

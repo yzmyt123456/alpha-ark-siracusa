@@ -257,6 +257,82 @@ case "$STAGE" in
       "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
       0.0 0.0008 1e-5 "${2:-135}" "${3:-400}" "${4:-12}" 40 5
     ;;
+  abyss4p_v09)
+    INIT="$ROOT/sira_abyss/checkpoints/rtx5080_v2_s3/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_REAL_SURV=5 ECON_REAL_FA=60 ECON_REAL_HC=80
+    export ECON_REAL_TB_FA_MAX=100 ECON_REAL_TB_HC_MAX=200
+    export ECON_SIRA_GATE=0.0
+    export ECON_KLC=0.001
+    run_stage "abyss4p_v09" "v0.90-rtx5070-abyss4p-s3" "4p Abyss full pool (6x, 32M-56M) from RTX5080 v0.85: 6x Boss DPS gradient (FA=60/HC=80) + breakpoint-capped alpha=0.60 + KL=0.001" \
+      "$INIT" "$ROOT/runs/sira_abyss4p_v09" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.60 0.001 1.5e-5 "${2:-135}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  autoface_v091)
+    INIT="$ROOT/sira_abyss/checkpoints/rtx5080_v2_s3/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_AUTO_FACE=1
+    export ECON_REAL_SURV=5 ECON_REAL_FA=30 ECON_REAL_HC=50
+    export ECON_REAL_TB_FA_MAX=60 ECON_REAL_TB_HC_MAX=140
+    export ECON_SIRA_GATE=0.25
+    export ECON_KLC=0.001
+    run_stage "autoface_v091" "v0.91-autoface-sira" "ECON_AUTO_FACE=1 test from v0.85 on 2p Abyss (FA=30/HC=50, alpha=0.80, gate=0.25, KL=0.001)" \
+      "$INIT" "$ROOT/runs/sira_autoface_v091" \
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.80 0.0015 2e-5 "${2:-65}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_1x)
+    INIT="$ROOT/sira_abyss/checkpoints/sira_v23_bc_v093/net_latest.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_single20.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.95
+    export ECON_KLC=0.0
+    run_stage "pure_sira_1x" "v0.94-pure-sira-1x" "Pure Siracusa anti-Precision PPO on 1x Solo (v0.4.0 + placement-v0.3.0 + AUTO_FACE=1, purity=1, gate=0.95, alpha=0.85, KL=0)" \
+      "$INIT" "$ROOT/runs/sira_pure_1x" \
+      "$CFG/bossrules_s15_1x_solo.json" "$CFG/curriculum_s3.json" \
+      0.85 0.008 4.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_2p)
+    INIT="$ROOT/runs/sira_pure_1x/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.80
+    export ECON_REAL_SURV=5 ECON_REAL_FA=30 ECON_REAL_HC=50
+    export ECON_REAL_TB_FA_MAX=60 ECON_REAL_TB_HC_MAX=140
+    export ECON_KLC=0.0
+    run_stage "pure_sira_2p" "v0.95-pure-sira-2p" "Pure Siracusa 2p Abyss (3x, 13M-28M) ramp (v0.4.0 + placement-v0.3.0 + AUTO_FACE=1, purity=1, gate=0.80, alpha=0.55)" \
+      "$INIT" "$ROOT/runs/sira_pure_2p" \
+      "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.55 0.004 3e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+    ;;
+  pure_sira_4p)
+    INIT="$ROOT/runs/sira_pure_2p/state.pt"
+    [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
+    export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
+    export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
+    export ECON_GEN_MODE=b
+    export ECON_AUTO_FACE=1
+    export ECON_SIRA_PURITY=1
+    export ECON_SIRA_GATE=0.55
+    export ECON_REAL_SURV=5 ECON_REAL_FA=60 ECON_REAL_HC=80
+    export ECON_REAL_TB_FA_MAX=100 ECON_REAL_TB_HC_MAX=200
+    export ECON_KLC=0.0
+    run_stage "pure_sira_4p" "v0.96-pure-sira-4p" "Pure Siracusa 4p Abyss full pool (6x, 32M-56M) speedkill (v0.4.0 + placement-v0.3.0 + AUTO_FACE=1, purity=1, gate=0.55, alpha=0.25)" \
+      "$INIT" "$ROOT/runs/sira_pure_4p" \
+      "$CFG/bossrules_s3_4p_abyss.json" "$CFG/curriculum_s3.json" \
+      0.25 0.002 2e-5 "${2:-120}" "${3:-400}" "${4:-12}" 40 5
+    ;;
   *)
     echo "Unknown stage: $STAGE"
     exit 2
