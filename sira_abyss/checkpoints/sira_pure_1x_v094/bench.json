@@ -1,0 +1,242 @@
+{
+  "label": "v0.94-pure-sira-1x",
+  "net_path": "/mnt/c/weishu/alpha-ark/runs/sira_pure_1x/net_latest",
+  "timestamp": "2026-12-31 12:40:14",
+  "solo1x": {
+    "n": 40,
+    "dead_pct": 10.0,
+    "fa_pct": 65.0,
+    "fa_dmg_pct": 77.1,
+    "fa_max_dmg_pct": 100.0,
+    "hc_pct": 0.0,
+    "hc_dmg_pct": 13.2,
+    "hc_max_dmg_pct": 80.6,
+    "kill_sec_avg": null,
+    "kill_sec_min": null,
+    "sira3_pct": 90.0,
+    "sira6_pct": 67.5,
+    "vic3_pct": 0.0,
+    "carry_pct": 75.0,
+    "noact_pct": 27.5,
+    "swift229_pct": 0.0,
+    "indom205_pct": 0.0,
+    "inv_pct": 0.0,
+    "inv100_pct": 0.0,
+    "mira_pct": 67.5,
+    "visi_pct": 5.0,
+    "ops_pct": {
+      "贝洛内": 25.0,
+      "忍冬": 50.0,
+      "斥罪": 65.0,
+      "异拉": 10.0,
+      "锏": 0.0,
+      "魔王": 5.0
+    },
+    "layers": {
+      "叙拉古": [
+        159.3,
+        317
+      ],
+      "谢拉格": [
+        2.9,
+        20
+      ],
+      "维多利亚": [
+        0.1,
+        4
+      ],
+      "迅捷": [
+        24.9,
+        182
+      ],
+      "不屈": [
+        0.5,
+        6
+      ],
+      "投资": [
+        0.3,
+        4
+      ],
+      "奇迹": [
+        68.6,
+        191
+      ],
+      "远见": [
+        49.0,
+        143
+      ]
+    },
+    "by_band": {
+      "band_bond": {
+        "n": 20,
+        "fa_pct": 55.0,
+        "fa_dmg_pct": 63.9,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 15.2,
+        "kill_sec": null
+      },
+      "band_gain": {
+        "n": 20,
+        "fa_pct": 75.0,
+        "fa_dmg_pct": 90.3,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 11.2,
+        "kill_sec": null
+      }
+    },
+    "top3": [
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": true,
+        "fa_pct": 100.0,
+        "hcl": false,
+        "hc_pct": 80.6,
+        "hc_sec": null,
+        "bonds": "叙拉古(6人/T2/296层), docShip(3人/T2/17层), preciShip(2人/T1/255层), 奇迹(2人/T1/110层), soloShip(1人/T1/0层), suntShip(4人/T1/0层), skillfulShip(1人/T0/135层)",
+        "board": "安洁莉娜★ / 拉普兰德★[战栗维式重锤+电流维式重锤] / 华法琳 / 安洁莉娜[多功能补剂] / 遥 / 奥斯塔★[变形同构体+精准狙击镜] / 伺夜★[萨尔贡浓茶] / 铃兰 / 斥罪"
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": true,
+        "fa_pct": 100.0,
+        "hcl": false,
+        "hc_pct": 56.1,
+        "hc_sec": null,
+        "bonds": "叙拉古(7人/T2/256层), suntShip(5人/T2/0层), 奇迹(2人/T1/141层), soloShip(1人/T1/0层), preciShip(1人/T0/267层), skillfulShip(0人/T0/174层), 远见(0人/T0/115层)",
+        "board": "安洁莉娜★[谢拉格不融冰] / 贝洛内 / 斥罪★[维式重锤+突袭手雷] / 拉普兰德★[精准狙击镜] / 复奏 / 伺夜★[伊比利亚骨刺刀+灵巧涡轮手套] / 贝洛内 / 忍冬★"
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": true,
+        "fa_pct": 100.0,
+        "hcl": false,
+        "hc_pct": 46.4,
+        "hc_sec": null,
+        "bonds": "叙拉古(6人/T2/240层), suntShip(5人/T2/0层), 奇迹(2人/T1/88层), soloShip(1人/T1/0层), preciShip(1人/T0/268层), skillfulShip(0人/T0/124层), deputShip(0人/T0/63层)",
+        "board": "伺夜★[多功能补剂] / 斥罪 / 伺夜★[灵巧涡轮手套+精准狙击镜] / 拉普兰德★ / 铃兰★ / 奥斯塔 / 安洁莉娜★ / 斥罪"
+      }
+    ]
+  },
+  "abyss4p": {
+    "n": 60,
+    "dead_pct": 46.7,
+    "fa_pct": 0.0,
+    "fa_dmg_pct": 15.1,
+    "fa_max_dmg_pct": 85.2,
+    "hc_pct": 0.0,
+    "hc_dmg_pct": 0.0,
+    "hc_max_dmg_pct": 0.0,
+    "kill_sec_avg": null,
+    "kill_sec_min": null,
+    "sira3_pct": 50.0,
+    "sira6_pct": 3.3,
+    "vic3_pct": 0.0,
+    "carry_pct": 13.3,
+    "noact_pct": 0.0,
+    "swift229_pct": 0.0,
+    "indom205_pct": 0.0,
+    "inv_pct": 0.0,
+    "inv100_pct": 0.0,
+    "mira_pct": 41.7,
+    "visi_pct": 8.3,
+    "ops_pct": {
+      "贝洛内": 5.0,
+      "忍冬": 5.0,
+      "斥罪": 6.7,
+      "异拉": 3.3,
+      "锏": 0.0,
+      "魔王": 1.7
+    },
+    "layers": {
+      "叙拉古": [
+        153.6,
+        422
+      ],
+      "谢拉格": [
+        1.4,
+        4
+      ],
+      "维多利亚": [
+        0.1,
+        4
+      ],
+      "迅捷": [
+        15.3,
+        39
+      ],
+      "不屈": [
+        0.7,
+        6
+      ],
+      "投资": [
+        0.1,
+        4
+      ],
+      "奇迹": [
+        63.3,
+        116
+      ],
+      "远见": [
+        46.3,
+        144
+      ]
+    },
+    "by_band": {
+      "band_bond": {
+        "n": 30,
+        "fa_pct": 0.0,
+        "fa_dmg_pct": 18.8,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      },
+      "band_gain": {
+        "n": 30,
+        "fa_pct": 0.0,
+        "fa_dmg_pct": 11.4,
+        "hc_pct": 0.0,
+        "hc_dmg_pct": 0.0,
+        "kill_sec": null
+      }
+    },
+    "top3": [
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "fa_pct": 85.2,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "preciShip(3人/T2/339层), suntShip(7人/T2/0层), 叙拉古(4人/T1/422层), skillfulShip(2人/T1/78层), 奇迹(2人/T1/52层), 远见(2人/T1/18层), 迅捷(1人/T0/30层)",
+        "board": "伺夜★[伊比利亚骨刺刀] / 伺夜★[精准狙击镜] / 空弦★ / 承曦格雷伊[多功能补剂] / 奥斯塔★ / 安洁莉娜★ / 华法琳★ / 忍冬★"
+      },
+      {
+        "band": "铃兰",
+        "boss": "?",
+        "win": false,
+        "fa_pct": 51.1,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "preciShip(3人/T2/285层), suntShip(5人/T2/0层), skillfulShip(3人/T1/143层), 叙拉古(3人/T1/141层), 远见(2人/T1/86层), 奇迹(2人/T1/64层), docShip(2人/T1/12层)",
+        "board": "奥斯塔 / 承曦格雷伊★[多功能补剂] / 佩佩★ / 伺夜★[灵巧涡轮手套] / 安洁莉娜★ / 空弦★[精准狙击镜+灵巧涡轮手套] / 遥[博士投影] / 华法琳"
+      },
+      {
+        "band": "贾维",
+        "boss": "?",
+        "win": false,
+        "fa_pct": 50.1,
+        "hcl": false,
+        "hc_pct": 0.0,
+        "hc_sec": null,
+        "bonds": "preciShip(3人/T2/292层), suntShip(6人/T2/0层), skillfulShip(3人/T1/151层), 叙拉古(4人/T1/144层), 远见(2人/T1/80层), 奇迹(2人/T1/31层), soloShip(1人/T1/0层)",
+        "board": "承曦格雷伊★[多功能补剂+多功能补剂] / 奥斯塔★ / 拉普兰德★ / 空弦★[灵巧涡轮手套+变形同构体] / 华法琳★ / 伺夜★[伊比利亚骨刺刀+伊比利亚骨刺刀] / 铃兰 / 铃兰"
+      }
+    ]
+  },
+  "elapsed_sec": 8.6
+}
