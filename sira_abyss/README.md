@@ -16,7 +16,9 @@
    - 引导内容：6 叙拉古、谢拉格/维多利亚多乘区自适应与转职大 C、迅捷 229 层 / 不屈 205 层 100% 质变、场下三件套（投资人 100L / 奇迹 100L / 远见 80L·150L 严格截断，过质变不再白送分）、金铃兰 / 谢转忍冬精2 / 叙拉古转锏精2、忍冬/锏/哈洛德不点亮叠层与转职叠层发动机。
 4. **高玩策略老师冷启动（`ECON_SIRA_TEACHER`，默认关闭）**
    - 在 `engine/src/env.rs` 中新增可选的 `ECON_SIRA_TEACHER` 策略老师（v2.1）：面向投资人 100L 经济发动机（锡人/可露希尔/塞雷娅，达标自动停手）、金铃兰、谢拉格转职忍冬精2、叙拉古转职锏精2、6 叙拉古与迅捷 229/不屈 205 质变截断；用于采集专家轨迹做行为克隆（BC）冷启动破除 0% 先验，再接纯 PPO 爬坡。
-5. **跨平台构建 & WSL2 GPU 推理修复 & 自动上传**
+5. **轻量化后置站位对齐（`ECON_AUTO_FACE=1`，默认关闭）**
+   - 在 `engine/src/prepsim.rs` 与 `engine/src/env.rs` 中新增可选的 `ECON_AUTO_FACE=1` 站位后处理（无需 `ECON_LAYOUT_CHOICE` 或 `lay` 输入即可在 `econ-v0.3.2` 底座权重上生效）：常规回合（R1–R13）在布阵完成后自动对齐 **铃兰 / 金铃兰（前 1/2 格）** 与 **塞雷娅（前 1 格）** 面向场上高价值目标（忍冬/锏/缪尔赛思/耶拉/奥斯塔/锡人、可露希尔/魔王/安洁莉娜），遵循投资人 100L / 迅捷 229L / 不屈 205L 质变截断并保护原攻击朝向与 Boss 局站位。
+6. **跨平台构建 & WSL2 GPU 推理修复 & 自动上传**
    - 修复 `training/econ/full/attn/ppo_attn.py` 在 WSL `/mnt/c/` 路径下 `AF_UNIX` Socket 失败问题（自动落盘 `/tmp`）。
    - `engine/Cargo.toml` 与 `engine/src/bin/sh_env.rs` 对 `mimalloc` 加上 `cfg(not(windows))`，同时兼容 Linux/WSL2（保留 `lto = "fat"` 与 `mimalloc`）和 Windows 原生训练。
    - 每次训练阶段完成后自动调用 `sira_abyss/scripts/upload_run.ps1` 导出最新权重与训练日志并推送至 GitHub。

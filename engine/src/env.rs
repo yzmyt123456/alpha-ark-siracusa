@@ -792,6 +792,9 @@ pub fn run_game_cap<'d>(sh: &'d Shared, cfg: &Cfg, seed: u32, replay: Option<&Re
         if let (true, Some(gc)) = (real, cfg.gen.as_ref()) { if crate::teach::gen_label_on() { crate::teach::gen_label(&mut g, gc); } }
         // SH_SUMMON_PLACE: the placeable summons onto the board after the layout (bot::place_summons)
         if crate::bot::summon_place_on() { g.place_summons(); }
+        // ECON_AUTO_FACE=1: lightweight post-placement alignment for positional prep traits (铃兰/金铃兰 front 1/2, 塞雷娅 front 1, 空弦)
+        // Works without ECON_LAYOUT_CHOICE / lay-headed nets, using exact prepsim layer simulation + breakpoint caps + gear/refresh value.
+        if real && crate::prepsim::auto_face_on() { crate::prepsim::auto_face(&mut g); }
         // ECON_LAYOUT_CHOICE (crate::laychoice): the net (one with the layout input) picks among layouts whose layers per bond differ; candidate 0 is the
         // board as it stands. Its record goes to real.lc (ECON_STAKE: at the skipped normal rounds, candidate 0 the theoretical optimum; the chosen
         // layout's predicted layers are added)
