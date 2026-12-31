@@ -166,16 +166,20 @@ pub fn gear(g: &Game, links: &[Pair]) -> (Vec<Pair>, Vec<Pair>) {
     (now, more)
 }
 
-/// Breakpoint-aware value of gained layers for ECON_AUTO_FACE=1 (respects V3_1_1 hard caps so e.g. Saria automatically
-/// switches from 可露希尔 to 魔王/安洁莉娜 once 投资人 hits 100L, and 铃兰 switches off 锡人 once 投资人 hits 100L).
-fn weighted_layer_gain(cur: &[f64; NB], delta: &[f64; NB]) -> f64 {
+/// Breakpoint-aware value of gained layers for ECON_AUTO_FACE=1 (respects V3_1_1 hard caps + opportunistic 100L Investor:
+/// when push_inv100 is false, 铃兰 prefers 2x 奥斯塔/缪尔赛思/忍冬/锏 and 塞雷娅 prefers 魔王/安洁莉娜 over low-progress 锡人/可露希尔).
+fn weighted_layer_gain(cur: &[f64; NB], delta: &[f64; NB], push_inv100: bool) -> f64 {
     let mut sum = 0.0;
     for i in 0..NB {
         let d = delta[i];
         if d <= 1e-9 { continue; }
         let c = cur[i];
         let v = match BONDS[i] {
-            "investShip" => if c < 100.0 { 2.5 * d.min(100.0 - c) } else { 0.0 },
+            "investShip" => if c < 100.0 {
+                (if push_inv100 { 2.4 } else { 0.7 }) * d.min(100.0 - c)
+            } else {
+                0.0
+            },
             "swiftShip" => if c < 229.0 { 1.0 * d.min(229.0 - c) } else { 0.0 },
             "indomShip" => if c < 205.0 { 1.0 * d.min(205.0 - c) } else { 0.0 },
             "miraShip" => if c < 100.0 { 0.8 * d.min(100.0 - c) } else { 0.0 },
@@ -209,7 +213,11 @@ fn auto_face_gear_val(g: &Game, p: &Piece, rep_ev: &str, inv_mult: f64) -> f64 {
                     cnt * tier * 2.5
                 }
             }
-            "SERVER_GAIN_FREE_REFRESH_UPGRADE_COUNT" => 16.0, // 奥斯塔: up to 3 free refreshes (x3 with Investor!)
+            "SERVER_GAIN_FREE_REFRESH_UPGRADE_COUNT" => {
+                // 奥斯塔: dynamic free-refresh decay (super high when free_refreshes==0, decays as free_refreshes piles up!)
+                let fr = g.shop.free_refreshes;
+                if fr == 0 { 24.0 } else if fr <= 2 { 18.0 } else if fr <= 5 { 12.0 } else if fr <= 9 { 6.0 } else { 2.0 }
+            }
             "SERVER_GAIN_FREE_REFRESH_COUNT" | "SERVER_GAIN_SPECIAL_REFRESH_BOND_CHAR" => 8.0,
             "SERVER_POOL_EQUIP" => n("count", 1.0) * 6.0,
             "SERVER_ONCE_GOLD" => n("count", 1.0) * 4.0,
@@ -366,6 +374,11 @@ pub fn auto_face(g: &mut Game) {
     // Build an isolated board copy to evaluate exact single-target values cleanly
     let cur_layers = layers_now(g);
     let inv_mult = invest_mult_now(g);
+    let inv_layers = g.d.bid("investShip").map(|b| g.layers_of(b)).unwrap_or(0.0);
+    let has_closure = ops.iter().any(|(_, p)| g.d.ch(p.id).id.starts_with("chess_char_5_21_"));
+    let push_inv100 = inv_layers < 100.0
+        && g.round <= 12
+        && ((has_closure && g.round <= 11) || (inv_layers >= 32.0 && g.round <= 11) || inv_layers >= 60.0);
     let mut apart = g.clone();
     let mut ks: Vec<Key> = g.board.v.iter().map(|x| x.0).collect();
     ks.sort();
@@ -388,7 +401,7 @@ pub fn auto_face(g: &mut Game) {
         }
         let mut delta = run(&mut gc, h.uid, h.ev);
         for i in 0..NB { delta[i] -= own[i]; }
-        let mut score = weighted_layer_gain(&cur_layers, &delta);
+        let mut score = weighted_layer_gain(&cur_layers, &delta, push_inv100);
         if let Some(rev) = h.rep_ev {
             if let Some(tp) = g.piece(tgt_uid) {
                 score += auto_face_gear_val(g, tp, rev, inv_mult);

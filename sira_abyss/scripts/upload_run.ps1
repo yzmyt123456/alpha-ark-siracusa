@@ -64,7 +64,8 @@ if (Test-Path $RunFull) {
 
         if (-not $SkipBench) {
             Write-Output "[upload_run] Running standardized GPU benchmark (solo1x 40g + abyss4p 60g) for $Version..."
-            $benchOut = wsl -d Ubuntu-24.04 -- /root/ai-venv/bin/python /mnt/c/weishu/alpha-ark/runs/sira_abyss_cfg/bench_sira.py "$wslOut" "$wslCkptDir" --label "$Version" 2>&1
+            $afEnv = if ($Stage -like "*autoface*" -or $Version -like "*autoface*") { "ECON_AUTO_FACE=1 " } else { "" }
+            $benchOut = wsl -d Ubuntu-24.04 -- bash -lc "${afEnv}/root/ai-venv/bin/python /mnt/c/weishu/alpha-ark/runs/sira_abyss_cfg/bench_sira.py '$wslOut' '$wslCkptDir' --label '$Version'" 2>&1
             if ($LASTEXITCODE -ne 0) {
                 Write-Output "[upload_run] WARNING: bench_sira.py failed ($LASTEXITCODE):"
                 $benchOut | Select-Object -Last 15 | ForEach-Object { Write-Output $_ }

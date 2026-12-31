@@ -156,21 +156,17 @@ def breakdown(g):
     r_thresh = sira_gate * (r_sw + r_in)
 
     # 5. Bench-active economy/trigger engines (投资人 / 奇迹 / 远见 — activate from bench with 0 board slots!)
-    # Strict breakpoint cutoffs: 投资人 100L (3x on-gain), 奇迹 100L (same-tier shop), 远见 80L (-1 cost) & 150L (-2 cost).
-    # Past 100L, Investor gives zero extra credit for over-stacking or keeping 可露希尔/塞雷娅 on the combat board.
+    # Mandatory 3/3 Investor activation (instant 2x on-gain: 2x Morph, 6x free refreshes, 2x stackers) gets the biggest reward;
+    # pushing to 100L (3x) is rewarded opportunistically without forcing 可露希尔/塞雷娅 board slots!
     iv_cnt, iv_tier, iv_lay = _bond_info(bonds, 'investShip')
-    has_closure = any(e and e[0].startswith('chess_char_5_21_') for e in board)
-    has_saria = any(e and e[0].startswith('chess_char_5_17_') for e in board)
     has_gold_suzuran = any(e and e[0] == 'chess_char_5_12_b' for e in board)
-    if iv_lay >= 100.0:
-        r_iv = 0.20 * min(3, iv_cnt) + (0.55 if (iv_tier >= 1 or iv_cnt >= 3) else 0.0) + 1.45
-    else:
-        r_iv = (
-            0.20 * min(3, iv_cnt)
-            + (0.55 if (iv_tier >= 1 or iv_cnt >= 3) else 0.0)
-            + 1.00 * min(1.0, iv_lay / 100.0)
-            + (0.25 if (has_closure and has_saria) else 0.0)
-        )
+    iv_active = (iv_tier >= 1 or iv_cnt >= 3)
+    r_iv = (
+        0.25 * min(3, iv_cnt)
+        + (1.15 if iv_active else 0.0)
+        + 0.55 * min(1.0, iv_lay / 100.0)
+        + (0.45 if (iv_active and iv_lay >= 100.0) else 0.0)
+    )
 
     mi_cnt, mi_tier, mi_lay = _bond_info(bonds, 'miraShip')
     r_mi = (0.15 if (mi_tier >= 1 or mi_cnt >= 2) else 0.0) + 0.25 * min(1.0, mi_lay / 100.0) + (0.15 if mi_lay >= 100.0 else 0.0)
@@ -201,6 +197,8 @@ def breakdown(g):
             continue
         cid, items = entry[0], entry[1] or []
         is_gold = cid.endswith('_b')
+        if cid == 'chess_char_6_06_b':  # 金异拉 shares kill-stacking to all Siracusa!
+            pro_combo_bonus += 0.45
         if any(cid.startswith(p) for p in STACKER_PREFIXES[:3]):  # 忍冬 / 锏 / 哈洛德
             has_stacker = True
             if MORPH_ITEM in items:
@@ -209,9 +207,9 @@ def breakdown(g):
                     if not t_bond:
                         continue
                     _, _, t_lay = _bond_info(bonds, t_bond)
-                    if cid.startswith('chess_char_3_13_') and t_bond == 'kjeragShip':
+                    if cid.startswith('chess_char_3_13_') and t_bond in ('kjeragShip', 'victoriaShip'):
                         pro_combo_bonus += 0.90 if is_gold else 0.50
-                    elif cid.startswith('chess_char_6_14_') and t_bond == 'siracusaShip':
+                    elif cid.startswith('chess_char_6_14_') and t_bond in ('siracusaShip', 'victoriaShip'):
                         pro_combo_bonus += 1.00 if is_gold else 0.55
                     synergy = 1.0 if (has_suzuran or is_suzuran_band) else 0.65
                     sc = synergy * (0.45 + 0.55 * min(1.0, t_lay / 150.0))
