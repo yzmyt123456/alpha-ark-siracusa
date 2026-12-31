@@ -119,17 +119,20 @@ def breakdown(g):
     # Strict Siracusa commitment gate: non-Siracusa relapses (e.g. 灵巧/助力) get almost zero shaping
     sira_gate = min(1.0, 0.05 + 0.22 * min(5, s_cnt) + 0.30 * min(1.0, s_lay / 120.0))
 
-    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy (max 3.0)
+    # 2. Adaptive multi-multiplier damage bond: Kjerag (谢拉格) and/or Victoria (维多利亚) + Harmony (魔王) synergy (max 4.5)
     k_cnt, k_tier, k_lay = _bond_info(bonds, 'kjeragShip')
     v_cnt, v_tier, v_lay = _bond_info(bonds, 'victoriaShip')
     m_cnt, m_tier, _ = _bond_info(bonds, 'maniShip')
     best_m = max(k_lay, v_lay)
     second_m = min(k_lay, v_lay)
+    k_act = (k_tier >= 1 or k_cnt >= 3)
+    v_act = (v_tier >= 1 or v_cnt >= 3)
+    mult_act_bonus = (1.25 if (k_act or v_act) else 0.25 * min(2, max(k_cnt, v_cnt))) + (0.60 if (k_act and v_act) else 0.0)
     r_mult = sira_gate * (
-        1.5 * min(1.0, best_m / 280.0)
-        + 0.45 * min(1.0, second_m / 180.0)
-        + (0.75 if (v_tier >= 1 or v_cnt >= 3) else 0.12 * min(2, v_cnt))
-        + (0.40 if (m_tier >= 1 or m_cnt >= 1) and (k_tier >= 1 or v_tier >= 1 or s_tier >= 1) else 0.0)
+        1.65 * min(1.0, best_m / 260.0)
+        + 0.50 * min(1.0, second_m / 180.0)
+        + mult_act_bonus
+        + (0.55 if (m_tier >= 1 or m_cnt >= 1) and (k_act or v_act or s_tier >= 1) else 0.0)
     )
 
     # 3. Multi-multiplier transfer carry & new S1/S2 core carry exploration nudge (max 2.6)
@@ -176,11 +179,14 @@ def breakdown(g):
     has_gold_suzuran = any(e and e[0] == 'chess_char_5_12_b' for e in board)
     iv_active = (iv_tier >= 1 or iv_cnt >= 3)
     r_iv = (
-        0.25 * min(3, iv_cnt)
-        + (1.15 if iv_active else 0.0)
-        + 0.55 * min(1.0, iv_lay / 100.0)
-        + (0.45 if (iv_active and iv_lay >= 100.0) else 0.0)
+        0.45 * min(3, iv_cnt)
+        + (1.80 if iv_active else 0.0)
+        + 0.65 * min(1.0, iv_lay / 100.0)
+        + (0.55 if (iv_active and iv_lay >= 100.0) else 0.0)
     )
+    # Synergy bonus for combining 6-Siracusa with Investor (2x engine) and/or Kjerag/Victoria (2nd multiplier)
+    if (s_tier >= 2 or s_cnt >= 6) and (iv_active or k_act or v_act):
+        r_iv += 1.00 if (iv_active and (k_act or v_act)) else 0.55
 
     mi_cnt, mi_tier, mi_lay = _bond_info(bonds, 'miraShip')
     r_mi = (0.15 if (mi_tier >= 1 or mi_cnt >= 2) else 0.0) + 0.25 * min(1.0, mi_lay / 100.0) + (0.15 if mi_lay >= 100.0 else 0.0)

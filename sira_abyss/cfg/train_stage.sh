@@ -302,6 +302,7 @@ case "$STAGE" in
     ;;
   pure_sira_2p)
     INIT="$ROOT/runs/sira_pure_1x/state.pt"
+    [ -f "$INIT" ] || INIT="$ROOT/sira_abyss/checkpoints/sira_pure_1x_v094/net_latest.pt"
     [ -f "$INIT" ] || { echo "Missing $INIT"; exit 1; }
     export SH_ENEMY_BUFFS="$ROOT/training/econ/full/enemy_buffs_multi_abyss.json"
     export ECON_GEN_RS="$ROOT/models/placement-v0.3.0.genrs"
@@ -309,13 +310,13 @@ case "$STAGE" in
     export ECON_AUTO_FACE=1
     export ECON_SIRA_PURITY=1
     export ECON_SIRA_GATE=0.80
-    export ECON_REAL_SURV=5 ECON_REAL_FA=30 ECON_REAL_HC=50
-    export ECON_REAL_TB_FA_MAX=60 ECON_REAL_TB_HC_MAX=140
+    export ECON_REAL_SURV=8 ECON_REAL_FA=35 ECON_REAL_HC=65
+    export ECON_REAL_TB_FA_MAX=70 ECON_REAL_TB_HC_MAX=180
     export ECON_KLC=0.0
-    run_stage "pure_sira_2p" "v0.95-pure-sira-2p" "Pure Siracusa 2p Abyss (3x, 13M-28M) ramp (v0.4.0 + placement-v0.3.0 + AUTO_FACE=1, purity=1, gate=0.80, alpha=0.55)" \
+    run_stage "pure_sira_2p" "v0.95-pure-sira-2p" "Pure Siracusa 2p Abyss (3x, 13M-28M) multi-multiplier + Investor ramp (from v0.94, v0.4.0 + p0.3.0 + AUTO_FACE=1, purity=1, gate=0.80, alpha=0.70)" \
       "$INIT" "$ROOT/runs/sira_pure_2p" \
       "$CFG/bossrules_s2_2p_abyss.json" "$CFG/curriculum_s3.json" \
-      0.55 0.004 3e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
+      0.70 0.0055 3.5e-5 "${2:-100}" "${3:-400}" "${4:-12}" 40 5
     ;;
   pure_sira_4p)
     INIT="$ROOT/runs/sira_pure_2p/state.pt"
