@@ -93,14 +93,14 @@ def breakdown(g):
     bonds = snap.get('bonds') or {}
     board = snap.get('board') or []
 
-    # 1. Siracusa core formation & scaling — smooth per-operator staircase 1..6 + strong 6-Siracusa spike (max 5.8)
+    # 1. Siracusa core formation & scaling — smooth per-operator staircase 1..6 + strong 6-Siracusa spike (max 6.2)
     s_cnt, s_tier, s_lay = _bond_info(bonds, 'siracusaShip')
     r_sira = 0.35 * min(6, s_cnt)
     if s_tier >= 2 or s_cnt >= 6:
-        r_sira += 2.2
+        r_sira += 2.3
     elif s_tier >= 1 or s_cnt >= 3:
         r_sira += 0.70
-    r_sira += 1.5 * min(1.0, s_lay / 350.0)
+    r_sira += 1.8 * min(1.0, s_lay / 500.0)
 
     # Strict Siracusa commitment gate: non-Siracusa relapses (e.g. 灵巧/助力) get almost zero shaping
     sira_gate = min(1.0, 0.05 + 0.22 * min(5, s_cnt) + 0.30 * min(1.0, s_lay / 120.0))

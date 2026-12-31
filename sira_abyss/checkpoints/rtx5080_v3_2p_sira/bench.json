@@ -1,0 +1,991 @@
+{
+  "stage": "v3_stageA_2p_autof",
+  "boss": "bossrules_s2_2p_abyss.json",
+  "iters": 50,
+  "alpha": "0.85",
+  "auto_face": 1,
+  "train_sec": 1762.3,
+  "evals": {
+    "abyss4p_s3": {
+      "n": 64,
+      "dead_pct": 29.69,
+      "fa_pct": 0.0,
+      "hid_pct": 0.0,
+      "hcl_pct": 0.0,
+      "hc_dmg_pct": 0.0,
+      "hc_dmg_max_pct": 0.0,
+      "hc_sec_mean": null,
+      "hc_sec_median": null,
+      "hc_sec_min": null,
+      "shaping_mean": 0.507,
+      "sira3_pct": 15.62,
+      "sira6_pct": 0.0,
+      "kj3_pct": 0.0,
+      "vic3_pct": 0.0,
+      "carry_pct": 12.5,
+      "noact_pct": 0.0,
+      "swift229_pct": 0.0,
+      "indom205_pct": 0.0,
+      "inv_pct": 1.56,
+      "layers_mean": {
+        "叙拉古": 22.0,
+        "谢拉格": 2.1,
+        "维多利亚": 0.1,
+        "迅捷": 5.6
+      },
+      "layers_max": {
+        "叙拉古": 126,
+        "谢拉格": 20,
+        "维多利亚": 4,
+        "迅捷": 46
+      },
+      "ops_pct": {
+        "贝洛内": 0.0,
+        "忍冬": 0.0,
+        "斥罪": 1.56,
+        "异拉": 9.38,
+        "锏": 0.0,
+        "魔王": 1.56
+      },
+      "by_band": {
+        "band_bond": {
+          "n": 32,
+          "fa_pct": 0.0,
+          "hcl_pct": 0.0,
+          "hc_dmg_pct": 0.0,
+          "hc_sec_mean": null
+        },
+        "band_gain": {
+          "n": 32,
+          "fa_pct": 0.0,
+          "hcl_pct": 0.0,
+          "hc_dmg_pct": 0.0,
+          "hc_sec_mean": null
+        }
+      },
+      "top5": [
+        {
+          "seed": 9530007,
+          "band": "band_bond",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.48,
+            "mult": 0.0,
+            "carry": 0.0,
+            "thresh": 0.08,
+            "bench": 1.046,
+            "noact": 0.0,
+            "total": 2.606
+          },
+          "bonds": "preciShip(3人/T2/129层), suntShip(6人/T2/0层), skillfulShip(2人/T1/201层), 叙拉古(3人/T1/101层), deputShip(2人/T1/67层), 奇迹(2人/T1/58层), 迅捷(2人/T1/24层)",
+          "board": "chess_char_3_14_b[chess_item_4_10_e_a+chess_item_2_01_e_a] / chess_char_2_08_b / chess_char_5_15_a / chess_char_4_20_b / chess_char_1_17_b[chess_item_3_02_e_a+chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_3_14_e_a] / chess_char_4_25_b / chess_char_5_25_a"
+        },
+        {
+          "seed": 9530044,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.692,
+            "mult": 0.06,
+            "carry": 0.0,
+            "thresh": 0.0,
+            "bench": 0.326,
+            "noact": 0.0,
+            "total": 2.078
+          },
+          "bonds": "preciShip(3人/T2/205层), skillfulShip(2人/T1/140层), deputShip(2人/T1/136层), 叙拉古(4人/T1/88层), 奇迹(3人/T1/82层), soloShip(1人/T1/0层), suntShip(4人/T1/0层)",
+          "board": "chess_char_3_14_b[chess_item_3_07_e_a] / chess_char_2_14_b[chess_item_3_02_e_b+chess_item_3_13_e_a] / chess_char_2_08_a[chess_item_4_08_e_a+chess_item_2_10_e_b] / chess_char_5_15_a[chess_item_2_10_e_b+chess_item_2_10_e_b] / chess_char_5_06_a / chess_char_4_20_b / chess_char_1_18_b / chess_char_5_12_a"
+        },
+        {
+          "seed": 9530019,
+          "band": "band_bond",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.543,
+            "mult": 0.0,
+            "carry": 0.112,
+            "thresh": 0.02,
+            "bench": 0.324,
+            "noact": 0.0,
+            "total": 1.998
+          },
+          "bonds": "preciShip(3人/T2/256层), suntShip(5人/T2/0层), skillfulShip(2人/T1/167层), 叙拉古(3人/T1/126层), 奇迹(2人/T1/98层), docShip(2人/T1/36层), arcaneShip(2人/T1/0层)",
+          "board": "chess_char_2_14_b[chess_item_3_13_e_a] / chess_char_2_08_b / chess_char_4_26_b / chess_char_6_06_a[chess_item_3_01_e_a] / chess_char_3_16_b[chess_item_3_02_e_b+chess_item_3_02_e_a] / chess_char_3_14_b[chess_item_3_07_e_a+chess_item_2_10_e_b] / chess_char_4_22_a / chess_char_5_07_a"
+        },
+        {
+          "seed": 9530017,
+          "band": "band_bond",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.588,
+            "mult": 0.0,
+            "carry": 0.112,
+            "thresh": 0.003,
+            "bench": 0.177,
+            "noact": 0.0,
+            "total": 1.88
+          },
+          "bonds": "preciShip(3人/T2/235层), skillfulShip(2人/T1/254层), 叙拉古(4人/T1/47层), 奇迹(3人/T1/29层), docShip(2人/T1/3层), suntShip(3人/T1/0层)",
+          "board": "chess_char_4_26_a / chess_char_3_14_b[chess_item_3_07_e_a+chess_item_2_10_e_b] / chess_char_6_06_a[chess_item_5_04_e_a+chess_item_2_10_e_b] / chess_char_3_16_b[chess_item_3_02_e_b+chess_item_5_07_e_a] / chess_char_2_14_b[chess_item_3_13_e_a] / chess_char_5_12_a / chess_char_4_25_a[chess_item_3_07_e_b] / chess_char_5_12_a"
+        },
+        {
+          "seed": 9530034,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.447,
+            "mult": 0.113,
+            "carry": 0.0,
+            "thresh": 0.0,
+            "bench": 0.248,
+            "noact": 0.0,
+            "total": 1.807
+          },
+          "bonds": "preciShip(3人/T2/148层), suntShip(5人/T2/0层), skillfulShip(2人/T1/204层), 叙拉古(3人/T1/88层), 奇迹(2人/T1/76层)",
+          "board": "chess_char_5_diy1_a / chess_char_2_08_b / chess_char_3_16_b[chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_3_13_e_a] / chess_char_4_25_a[chess_item_2_09_e_a] / chess_char_3_14_b[chess_item_2_10_e_b+chess_item_4_10_e_b] / chess_char_4_26_a / chess_char_4_20_b"
+        }
+      ],
+      "elapsed_sec": 6.2,
+      "errors": 0,
+      "pro": {
+        "sira6_n": 0,
+        "sira200_n": 0,
+        "sira300_n": 0,
+        "sira_max": 126,
+        "inv_act_pct": 1.6,
+        "inv100_n": 0,
+        "inv_max": 8,
+        "gold_suz_n": 1,
+        "gold_lap_n": 0,
+        "kj_rendong_n": 0,
+        "sira_degen_n": 0,
+        "muel_n": 1,
+        "aosta_n": 8,
+        "yera_n": 0,
+        "closure_n": 3,
+        "saria_n": 0,
+        "tin_n": 0,
+        "morph_n": 6
+      }
+    },
+    "abyss4p_gain": {
+      "n": 64,
+      "dead_pct": 45.31,
+      "fa_pct": 6.25,
+      "hid_pct": 4.69,
+      "hcl_pct": 0.0,
+      "hc_dmg_pct": 2.25,
+      "hc_dmg_max_pct": 60.17,
+      "hc_sec_mean": null,
+      "hc_sec_median": null,
+      "hc_sec_min": null,
+      "shaping_mean": 0.545,
+      "sira3_pct": 17.19,
+      "sira6_pct": 0.0,
+      "kj3_pct": 1.56,
+      "vic3_pct": 0.0,
+      "carry_pct": 18.75,
+      "noact_pct": 0.0,
+      "swift229_pct": 0.0,
+      "indom205_pct": 0.0,
+      "inv_pct": 3.12,
+      "layers_mean": {
+        "叙拉古": 37.2,
+        "谢拉格": 6.3,
+        "维多利亚": 2.4,
+        "迅捷": 13.3
+      },
+      "layers_max": {
+        "叙拉古": 214,
+        "谢拉格": 38,
+        "维多利亚": 24,
+        "迅捷": 76
+      },
+      "ops_pct": {
+        "贝洛内": 0.0,
+        "忍冬": 4.69,
+        "斥罪": 1.56,
+        "异拉": 15.62,
+        "锏": 1.56,
+        "魔王": 1.56
+      },
+      "by_band": {
+        "band_gain": {
+          "n": 64,
+          "fa_pct": 6.2,
+          "hcl_pct": 0.0,
+          "hc_dmg_pct": 2.2,
+          "hc_sec_mean": null
+        }
+      },
+      "top5": [
+        {
+          "seed": 9532001,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 3.543,
+            "mult": 0.137,
+            "carry": 0.256,
+            "thresh": 0.184,
+            "bench": 0.672,
+            "noact": 0.151,
+            "total": 4.943
+          },
+          "bonds": "preciShip(5人/T2/459层), arcaneShip(3人/T2/189层), docShip(3人/T2/8层), skillfulShip(4人/T1/242层), 叙拉古(3人/T1/129层), suntShip(3人/T1/0层)",
+          "board": "chess_char_4_18_b[chess_item_6_03_e_a+chess_item_2_10_e_b] / chess_char_5_21_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_5_11_a[chess_item_2_10_e_b+chess_item_6_03_e_a] / chess_char_4_22_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_5_12_a[chess_item_3_10_e_a+chess_item_6_03_e_a] / chess_char_4_26_b / chess_char_3_14_b[chess_item_2_10_e_b+chess_item_6_03_e_a] / chess_char_6_06_a[chess_item_3_02_e_a+chess_item_6_03_e_a]"
+        },
+        {
+          "seed": 9532026,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 2.353,
+            "mult": 0.148,
+            "carry": 0.0,
+            "thresh": 0.996,
+            "bench": 0.534,
+            "noact": 0.099,
+            "total": 4.13
+          },
+          "bonds": "preciShip(5人/T2/438层), arcaneShip(3人/T2/236层), 不屈(2人/T1/202层), skillfulShip(2人/T1/173层), suntShip(4人/T1/0层), 叙拉古(2人/T0/214层), 奇迹(0人/T0/57层)",
+          "board": "chess_char_4_18_b[chess_item_6_03_e_a+chess_item_2_01_e_a] / chess_char_5_21_a[chess_item_5_07_e_a+chess_item_1_01_e_b] / chess_char_2_14_b[chess_item_5_11_e_a+chess_item_3_13_e_a] / chess_char_5_16_a[chess_item_6_03_e_a+chess_item_3_02_e_a] / chess_char_3_14_b[chess_item_6_03_e_a+chess_item_3_07_e_b] / chess_char_5_11_b[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_6_19_a[chess_item_4_10_e_a] / chess_char_5_12_a[chess_item_2_09_e_a]"
+        },
+        {
+          "seed": 9532033,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.908,
+            "mult": 0.015,
+            "carry": 0.0,
+            "thresh": 0.04,
+            "bench": 0.693,
+            "noact": 0.175,
+            "total": 2.832
+          },
+          "bonds": "preciShip(3人/T2/310层), skillfulShip(3人/T1/207层), 叙拉古(4人/T1/174层), 奇迹(2人/T1/114层), docShip(2人/T1/6层), suntShip(3人/T1/0层), deputShip(1人/T0/82层)",
+          "board": "chess_char_5_12_a / chess_char_2_08_b / chess_char_3_14_b[chess_item_2_10_e_a+chess_item_6_03_e_a] / chess_char_3_13_a / chess_char_5_15_a[chess_item_2_04_e_b+chess_item_2_04_e_a] / chess_char_4_26_a / chess_char_5_06_b[chess_item_6_03_e_a+chess_item_3_02_e_a] / chess_char_5_12_a"
+        },
+        {
+          "seed": 9532016,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.639,
+            "mult": 0.0,
+            "carry": 0.112,
+            "thresh": 0.014,
+            "bench": 0.262,
+            "noact": 0.245,
+            "total": 2.272
+          },
+          "bonds": "preciShip(3人/T2/245层), suntShip(6人/T2/0层), skillfulShip(2人/T1/131层), 叙拉古(4人/T1/67层), 奇迹(2人/T1/56层), docShip(2人/T1/7层), 远见(1人/T0/45层)",
+          "board": "chess_char_6_11_a / chess_char_2_14_b[chess_item_3_14_e_a] / chess_char_6_06_a[chess_item_3_02_e_b+chess_item_3_02_e_b] / chess_char_3_16_b / chess_char_2_08_b / chess_char_1_17_b[chess_item_1_05_e_a] / chess_char_5_12_b / chess_char_3_14_b[chess_item_5_07_e_a]"
+        },
+        {
+          "seed": 9532030,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.449,
+            "mult": 0.133,
+            "carry": 0.112,
+            "thresh": 0.075,
+            "bench": 0.276,
+            "noact": 0.159,
+            "total": 2.204
+          },
+          "bonds": "preciShip(3人/T2/321层), arcaneShip(3人/T2/128层), 叙拉古(3人/T1/89层), docShip(2人/T1/37层), skillfulShip(2人/T1/22层), suntShip(4人/T1/0层), 奇迹(1人/T0/57层)",
+          "board": "chess_char_4_18_b / chess_char_3_14_b[chess_item_3_14_e_a+chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_3_13_e_b] / chess_char_6_06_a / chess_char_6_16_a[chess_item_4_10_e_b] / chess_char_6_11_a[chess_item_2_10_e_b] / chess_char_3_13_a / chess_char_4_26_b"
+        }
+      ],
+      "elapsed_sec": 5.9,
+      "errors": 0,
+      "pro": {
+        "sira6_n": 0,
+        "sira200_n": 1,
+        "sira300_n": 0,
+        "sira_max": 214,
+        "inv_act_pct": 3.1,
+        "inv100_n": 0,
+        "inv_max": 20,
+        "gold_suz_n": 1,
+        "gold_lap_n": 0,
+        "kj_rendong_n": 0,
+        "sira_degen_n": 0,
+        "muel_n": 2,
+        "aosta_n": 6,
+        "yera_n": 3,
+        "closure_n": 9,
+        "saria_n": 0,
+        "tin_n": 1,
+        "morph_n": 12
+      }
+    },
+    "abyss4p_bonus": {
+      "n": 64,
+      "dead_pct": 18.75,
+      "fa_pct": 17.19,
+      "hid_pct": 15.62,
+      "hcl_pct": 6.25,
+      "hc_dmg_pct": 10.8,
+      "hc_dmg_max_pct": 100.0,
+      "hc_sec_mean": 95.85,
+      "hc_sec_median": 104.88,
+      "hc_sec_min": 60.43,
+      "shaping_mean": 0.75,
+      "sira3_pct": 20.31,
+      "sira6_pct": 0.0,
+      "kj3_pct": 1.56,
+      "vic3_pct": 0.0,
+      "carry_pct": 32.81,
+      "noact_pct": 1.56,
+      "swift229_pct": 0.0,
+      "indom205_pct": 0.0,
+      "inv_pct": 7.81,
+      "layers_mean": {
+        "叙拉古": 21.9,
+        "谢拉格": 7.7,
+        "维多利亚": 1.7,
+        "迅捷": 11.7
+      },
+      "layers_max": {
+        "叙拉古": 185,
+        "谢拉格": 32,
+        "维多利亚": 12,
+        "迅捷": 107
+      },
+      "ops_pct": {
+        "贝洛内": 0.0,
+        "忍冬": 3.12,
+        "斥罪": 3.12,
+        "异拉": 20.31,
+        "锏": 4.69,
+        "魔王": 14.06
+      },
+      "by_band": {
+        "band_bonus": {
+          "n": 64,
+          "fa_pct": 17.2,
+          "hcl_pct": 6.2,
+          "hc_dmg_pct": 10.8,
+          "hc_sec_mean": 95.85
+        }
+      },
+      "top5": [
+        {
+          "seed": 9531025,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 113.2,
+          "shaping": {
+            "sira": 0.851,
+            "mult": 0.083,
+            "carry": 0.32,
+            "thresh": 0.043,
+            "bench": 0.112,
+            "noact": 0.222,
+            "total": 1.632
+          },
+          "bonds": "preciShip(3人/T2/344层), arcaneShip(3人/T2/249层), docShip(3人/T2/113层), skillfulShip(2人/T1/246层), lethaniaShip(4人/T1/197层), suntShip(2人/T1/0层), 远见(1人/T0/50层)",
+          "board": "chess_char_4_18_b[chess_item_6_03_e_a+chess_item_2_10_e_a] / chess_char_4_02_b[chess_item_3_02_e_b+chess_item_6_03_e_a] / chess_char_5_12_a[chess_item_3_02_e_a+chess_item_3_14_e_a] / chess_char_5_01_a[chess_item_2_08_e_a+chess_item_3_13_e_a] / chess_char_5_11_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_4_26_a / chess_char_6_14_a[chess_item_4_02_e_a+chess_item_2_04_e_a]"
+        },
+        {
+          "seed": 9531014,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 60.43,
+          "shaping": {
+            "sira": 0.722,
+            "mult": 0.033,
+            "carry": 0.0,
+            "thresh": 0.0,
+            "bench": 0.082,
+            "noact": 0.194,
+            "total": 1.03
+          },
+          "bonds": "preciShip(3人/T2/423层), arcaneShip(4人/T2/371层), docShip(4人/T2/324层), suntShip(7人/T2/0层), lethaniaShip(3人/T1/229层), skillfulShip(2人/T1/66层), 奇迹(1人/T0/50层)",
+          "board": "chess_char_4_18_b[chess_item_6_03_e_a+chess_item_2_09_e_a] / chess_char_4_02_b[chess_item_3_02_e_b+chess_item_6_03_e_a] / chess_char_5_11_b[chess_item_4_02_e_a] / chess_char_4_02_b[chess_item_3_14_e_a+chess_item_3_02_e_b] / chess_char_5_01_a[chess_item_4_09_e_a+chess_item_2_10_e_a] / chess_char_4_26_b / chess_char_5_12_b / chess_char_2_14_b[chess_item_3_07_e_a+chess_item_6_03_e_a]"
+        },
+        {
+          "seed": 9531009,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 100.63,
+          "shaping": {
+            "sira": 0.0,
+            "mult": 0.0,
+            "carry": 0.0,
+            "thresh": 0.011,
+            "bench": 0.028,
+            "noact": 0.009,
+            "total": 0.047
+          },
+          "bonds": "preciShip(3人/T2/702层), arcaneShip(4人/T2/534层), suntShip(5人/T2/0层), skillfulShip(2人/T1/176层), 远见(2人/T1/78层), docShip(2人/T1/20层), emptyShip(2人/T1/0层)",
+          "board": "chess_char_2_14_b[chess_item_3_07_e_a+chess_item_6_03_e_a] / chess_char_5_11_b[chess_item_3_07_e_b+chess_item_3_12_e_b] / chess_char_3_16_b[chess_item_3_12_e_b+chess_item_3_02_e_b] / chess_char_4_18_b / chess_char_4_26_b / chess_char_6_08_a[chess_item_2_10_e_b+chess_item_3_02_e_b] / chess_char_4_22_a[chess_item_4_02_e_b] / chess_char_6_19_a"
+        },
+        {
+          "seed": 9531052,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 109.13,
+          "shaping": {
+            "sira": 0.0,
+            "mult": 0.003,
+            "carry": 0.0,
+            "thresh": 0.0,
+            "bench": 0.03,
+            "noact": 0.0,
+            "total": 0.033
+          },
+          "bonds": "arcaneShip(3人/T2/330层), preciShip(3人/T2/298层), suntShip(6人/T2/0层), lethaniaShip(4人/T1/324层), docShip(2人/T1/283层), skillfulShip(3人/T1/90层)",
+          "board": "chess_char_4_02_b[chess_item_4_13_e_a] / chess_char_4_02_b[chess_item_3_02_e_b+chess_item_3_02_e_b] / chess_char_2_14_b / chess_char_2_01_a / chess_char_5_01_b / chess_char_4_26_b / chess_char_4_18_b[chess_item_6_03_e_a+chess_item_2_10_e_a] / chess_char_5_11_a[chess_item_3_13_e_a]"
+        },
+        {
+          "seed": 9531037,
+          "band": "band_bonus",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 3.307,
+            "mult": 0.85,
+            "carry": 0.96,
+            "thresh": 0.0,
+            "bench": 0.824,
+            "noact": 0.187,
+            "total": 6.128
+          },
+          "bonds": "preciShip(3人/T2/539层), arcaneShip(3人/T2/230层), skillfulShip(2人/T1/175层), lethaniaShip(3人/T1/103层), 卡西米尔(3人/T1/100层), 叙拉古(3人/T1/88层), 调和(1人/T1/0层)",
+          "board": "chess_char_6_06_a[chess_item_6_03_e_a+chess_item_6_03_e_a] / chess_char_3_14_b[chess_item_2_10_e_a+chess_item_6_03_e_a] / chess_char_6_12_a[chess_item_5_11_e_a+chess_item_2_04_e_b] / chess_char_6_14_b[chess_item_3_02_e_a+chess_item_3_14_e_a] / chess_char_4_26_b[chess_item_2_04_e_a] / chess_char_4_18_b[chess_item_6_03_e_a+chess_item_3_14_e_b] / chess_char_5_11_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_5_21_a"
+        }
+      ],
+      "elapsed_sec": 6.4,
+      "errors": 0,
+      "pro": {
+        "sira6_n": 0,
+        "sira200_n": 0,
+        "sira300_n": 0,
+        "sira_max": 185,
+        "inv_act_pct": 7.8,
+        "inv100_n": 0,
+        "inv_max": 19,
+        "gold_suz_n": 4,
+        "gold_lap_n": 1,
+        "kj_rendong_n": 0,
+        "sira_degen_n": 0,
+        "muel_n": 2,
+        "aosta_n": 1,
+        "yera_n": 0,
+        "closure_n": 6,
+        "saria_n": 0,
+        "tin_n": 2,
+        "morph_n": 23
+      }
+    },
+    "abyss2p_s3": {
+      "n": 64,
+      "dead_pct": 21.88,
+      "fa_pct": 17.19,
+      "hid_pct": 17.19,
+      "hcl_pct": 3.12,
+      "hc_dmg_pct": 9.57,
+      "hc_dmg_max_pct": 100.0,
+      "hc_sec_mean": 87.48,
+      "hc_sec_median": 87.48,
+      "hc_sec_min": 59.8,
+      "shaping_mean": 0.844,
+      "sira3_pct": 21.88,
+      "sira6_pct": 0.0,
+      "kj3_pct": 0.0,
+      "vic3_pct": 0.0,
+      "carry_pct": 15.62,
+      "noact_pct": 0.0,
+      "swift229_pct": 0.0,
+      "indom205_pct": 0.0,
+      "inv_pct": 0.0,
+      "layers_mean": {
+        "叙拉古": 22.4,
+        "谢拉格": 3.5,
+        "维多利亚": 0.0,
+        "迅捷": 16.9
+      },
+      "layers_max": {
+        "叙拉古": 140,
+        "谢拉格": 28,
+        "维多利亚": 0,
+        "迅捷": 146
+      },
+      "ops_pct": {
+        "贝洛内": 0.0,
+        "忍冬": 4.69,
+        "斥罪": 4.69,
+        "异拉": 7.81,
+        "锏": 1.56,
+        "魔王": 3.12
+      },
+      "by_band": {
+        "band_bond": {
+          "n": 32,
+          "fa_pct": 12.5,
+          "hcl_pct": 3.1,
+          "hc_dmg_pct": 6.4,
+          "hc_sec_mean": 115.17
+        },
+        "band_gain": {
+          "n": 32,
+          "fa_pct": 21.9,
+          "hcl_pct": 3.1,
+          "hc_dmg_pct": 12.7,
+          "hc_sec_mean": 59.8
+        }
+      },
+      "top5": [
+        {
+          "seed": 9533035,
+          "band": "band_bond",
+          "hcl": true,
+          "hc_sec": 115.17,
+          "shaping": {
+            "sira": 1.609,
+            "mult": 0.0,
+            "carry": 0.0,
+            "thresh": 0.032,
+            "bench": 0.574,
+            "noact": 0.0,
+            "total": 2.216
+          },
+          "bonds": "preciShip(4人/T2/447层), deputShip(3人/T2/334层), suntShip(6人/T2/0层), skillfulShip(2人/T1/336层), docShip(2人/T1/58层), 奇迹(1人/T0/163层), 远见(1人/T0/59层)",
+          "board": "chess_char_5_15_b[chess_item_3_14_e_a] / chess_char_5_12_a[chess_item_4_02_e_a] / chess_char_6_20_b[chess_item_6_03_e_a+chess_item_3_02_e_a] / chess_char_3_14_b[chess_item_2_10_e_b+chess_item_3_07_e_a] / chess_char_2_14_b[chess_item_3_13_e_a] / chess_char_6_11_b / chess_char_4_20_b / chess_char_6_08_a"
+        },
+        {
+          "seed": 9533014,
+          "band": "band_gain",
+          "hcl": true,
+          "hc_sec": 59.8,
+          "shaping": {
+            "sira": 0.0,
+            "mult": 0.002,
+            "carry": 0.0,
+            "thresh": 0.0,
+            "bench": 0.075,
+            "noact": 0.0,
+            "total": 0.077
+          },
+          "bonds": "preciShip(4人/T2/443层), suntShip(5人/T2/0层), skillfulShip(3人/T1/214层), deputShip(2人/T1/169层), 远见(2人/T1/150层), arcaneShip(2人/T1/94层), docShip(2人/T1/35层)",
+          "board": "chess_char_6_20_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_6_08_b[chess_item_3_02_e_a+chess_item_5_07_e_a] / chess_char_5_12_a[chess_item_3_04_e_a+chess_item_5_08_e_a] / chess_char_3_16_b[chess_item_2_10_e_b+chess_item_3_02_e_b] / chess_char_5_18_a[chess_item_2_10_e_b] / chess_char_5_15_b[chess_item_4_13_e_a+chess_item_2_10_e_b] / chess_char_4_26_b / chess_char_2_14_b[chess_item_3_13_e_b+chess_item_3_13_e_a]"
+        },
+        {
+          "seed": 9533022,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 4.166,
+            "mult": 0.24,
+            "carry": 0.448,
+            "thresh": 0.0,
+            "bench": 0.819,
+            "noact": 0.176,
+            "total": 5.85
+          },
+          "bonds": "preciShip(3人/T2/302层), suntShip(5人/T2/0层), skillfulShip(2人/T1/217层), 叙拉古(4人/T1/140层), deputShip(2人/T1/126层), 远见(0人/T0/113层), 奇迹(0人/T0/86层)",
+          "board": "chess_char_6_06_b[chess_item_5_07_e_b+chess_item_5_08_e_a] / chess_char_4_20_b / chess_char_2_08_b / chess_char_5_12_a[chess_item_3_07_e_a] / chess_char_5_15_a[chess_item_2_10_e_b+chess_item_6_03_e_a] / chess_char_3_14_b[chess_item_2_10_e_a+chess_item_3_02_e_a] / chess_char_2_14_b[chess_item_3_13_e_b] / chess_char_5_diy1_a[chess_item_3_07_e_b+chess_item_4_10_e_a]"
+        },
+        {
+          "seed": 9533040,
+          "band": "band_gain",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 3.094,
+            "mult": 0.0,
+            "carry": 0.256,
+            "thresh": 0.0,
+            "bench": 0.536,
+            "noact": 0.0,
+            "total": 3.886
+          },
+          "bonds": "preciShip(3人/T2/320层), skillfulShip(2人/T1/332层), 叙拉古(3人/T1/51层), suntShip(4人/T1/0层), docShip(2人/T1/0层), 奇迹(0人/T0/105层)",
+          "board": "chess_char_2_14_b[chess_item_3_13_e_a+chess_item_3_02_e_b] / chess_char_5_12_a / chess_char_6_20_b / chess_char_1_15_a / chess_char_3_14_b[chess_item_2_10_e_b+chess_item_2_10_e_b] / chess_char_5_diy1_a / chess_char_6_06_a[chess_item_3_02_e_b+chess_item_3_02_e_a] / chess_char_3_16_b[chess_item_3_02_e_b+chess_item_2_10_e_b]"
+        },
+        {
+          "seed": 9533011,
+          "band": "band_bond",
+          "hcl": false,
+          "hc_sec": null,
+          "shaping": {
+            "sira": 1.601,
+            "mult": 0.0,
+            "carry": 0.0,
+            "thresh": 0.02,
+            "bench": 0.323,
+            "noact": 0.175,
+            "total": 2.119
+          },
+          "bonds": "preciShip(3人/T2/241层), skillfulShip(2人/T1/196层), 奇迹(3人/T1/93层), 叙拉古(4人/T1/52层), docShip(2人/T1/17层), suntShip(3人/T1/0层), deputShip(0人/T0/54层)",
+          "board": "chess_char_3_14_a[chess_item_3_07_e_a+chess_item_1_01_e_a] / chess_char_3_16_b[chess_item_3_02_e_b+chess_item_2_10_e_b] / chess_char_5_06_a[chess_item_5_08_e_a+chess_item_5_07_e_a] / chess_char_2_14_b[chess_item_3_13_e_a+chess_item_3_14_e_a] / chess_char_4_06_a / chess_char_5_12_a / chess_char_4_25_b / chess_char_3_13_a"
+        }
+      ],
+      "elapsed_sec": 6.9,
+      "errors": 0,
+      "pro": {
+        "sira6_n": 0,
+        "sira200_n": 0,
+        "sira300_n": 0,
+        "sira_max": 140,
+        "inv_act_pct": 0.0,
+        "inv100_n": 0,
+        "inv_max": 8,
+        "gold_suz_n": 2,
+        "gold_lap_n": 1,
+        "kj_rendong_n": 0,
+        "sira_degen_n": 0,
+        "muel_n": 2,
+        "aosta_n": 9,
+        "yera_n": 0,
+        "closure_n": 3,
+        "saria_n": 0,
+        "tin_n": 1,
+        "morph_n": 16
+      }
+    },
+    "solo1x_s3": {
+      "n": 128,
+      "dead_pct": 13.28,
+      "fa_pct": 73.44,
+      "hid_pct": 73.44,
+      "hcl_pct": 40.62,
+      "hc_dmg_pct": 59.93,
+      "hc_dmg_max_pct": 100.0,
+      "hc_sec_mean": 95.54,
+      "hc_sec_median": 99.92,
+      "hc_sec_min": 26.3,
+      "shaping_mean": 1.833,
+      "sira3_pct": 29.69,
+      "sira6_pct": 0.0,
+      "kj3_pct": 0.0,
+      "vic3_pct": 0.0,
+      "carry_pct": 25.0,
+      "noact_pct": 4.69,
+      "swift229_pct": 0.0,
+      "indom205_pct": 0.0,
+      "inv_pct": 1.56,
+      "layers_mean": {
+        "叙拉古": 27.9,
+        "谢拉格": 4.1,
+        "维多利亚": 0.5,
+        "迅捷": 11.2
+      },
+      "layers_max": {
+        "叙拉古": 269,
+        "谢拉格": 36,
+        "维多利亚": 20,
+        "迅捷": 138
+      },
+      "ops_pct": {
+        "贝洛内": 3.12,
+        "忍冬": 3.12,
+        "斥罪": 2.34,
+        "异拉": 14.84,
+        "锏": 0.78,
+        "魔王": 4.69
+      },
+      "by_band": {
+        "band_bond": {
+          "n": 64,
+          "fa_pct": 75.0,
+          "hcl_pct": 40.6,
+          "hc_dmg_pct": 61.4,
+          "hc_sec_mean": 100.32
+        },
+        "band_gain": {
+          "n": 64,
+          "fa_pct": 71.9,
+          "hcl_pct": 40.6,
+          "hc_dmg_pct": 58.4,
+          "hc_sec_mean": 90.76
+        }
+      },
+      "top5": [
+        {
+          "seed": 9500033,
+          "band": "band_bond",
+          "hcl": true,
+          "hc_sec": 65.7,
+          "shaping": {
+            "sira": 6.137,
+            "mult": 0.063,
+            "carry": 0.32,
+            "thresh": 0.173,
+            "bench": 0.421,
+            "noact": 0.141,
+            "total": 7.255
+          },
+          "bonds": "preciShip(4人/T2/342层), suntShip(5人/T2/0层), 叙拉古(4人/T1/269层), skillfulShip(2人/T1/191层), deputShip(2人/T1/146层), docShip(2人/T1/20层), 远见(1人/T0/55层)",
+          "board": "chess_char_3_16_b / chess_char_2_08_b / chess_char_5_12_a / chess_char_5_15_a / chess_char_6_06_a[chess_item_5_07_e_a+chess_item_3_14_e_a] / chess_char_3_14_b / chess_char_4_26_b / chess_char_6_20_b[chess_item_6_03_e_a+chess_item_3_02_e_b]"
+        },
+        {
+          "seed": 9500059,
+          "band": "band_bond",
+          "hcl": true,
+          "hc_sec": 117.2,
+          "shaping": {
+            "sira": 4.386,
+            "mult": 0.0,
+            "carry": 0.0,
+            "thresh": 0.0,
+            "bench": 1.525,
+            "noact": 0.7,
+            "total": 6.611
+          },
+          "bonds": "preciShip(3人/T2/151层), suntShip(6人/T2/0层), skillfulShip(3人/T1/250层), 奇迹(2人/T1/137层), 叙拉古(3人/T1/123层), 远见(2人/T1/60层), docShip(2人/T1/0层)",
+          "board": "chess_char_5_12_b / chess_char_3_16_b[chess_item_3_02_e_b+chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_3_13_e_a] / chess_char_4_26_a / chess_char_3_14_b[chess_item_3_12_e_a+chess_item_2_10_e_b] / chess_char_6_08_a[chess_item_3_02_e_b] / chess_char_5_06_b / chess_char_4_25_b"
+        },
+        {
+          "seed": 9500093,
+          "band": "band_bond",
+          "hcl": true,
+          "hc_sec": 106.47,
+          "shaping": {
+            "sira": 4.861,
+            "mult": 0.0,
+            "carry": 0.32,
+            "thresh": 0.221,
+            "bench": 0.39,
+            "noact": 0.181,
+            "total": 5.972
+          },
+          "bonds": "preciShip(3人/T2/273层), 叙拉古(3人/T1/189层), skillfulShip(2人/T1/158层), arcaneShip(2人/T1/12层), suntShip(3人/T1/0层), docShip(2人/T1/0层), 远见(1人/T0/48层)",
+          "board": "chess_char_5_diy1_a[chess_item_3_14_e_b] / chess_char_3_16_b[chess_item_3_07_e_a] / chess_char_5_12_a / chess_char_4_26_b / chess_char_6_06_a[chess_item_4_10_e_b] / chess_char_3_14_b[chess_item_5_07_e_a+chess_item_2_09_e_a] / chess_char_2_14_a[chess_item_3_13_e_a] / chess_char_5_18_a[chess_item_4_02_e_b]"
+        },
+        {
+          "seed": 9500036,
+          "band": "band_gain",
+          "hcl": true,
+          "hc_sec": 89.0,
+          "shaping": {
+            "sira": 3.954,
+            "mult": 0.0,
+            "carry": 0.32,
+            "thresh": 0.014,
+            "bench": 0.805,
+            "noact": 0.607,
+            "total": 5.699
+          },
+          "bonds": "preciShip(5人/T2/268层), suntShip(6人/T2/0层), skillfulShip(2人/T1/264层), 叙拉古(3人/T1/63层), docShip(2人/T1/5层), 奇迹(0人/T0/101层), deputShip(1人/T0/72层)",
+          "board": "chess_char_5_15_b[chess_item_3_02_e_b] / chess_char_5_12_b[chess_item_2_10_e_a] / chess_char_6_06_a[chess_item_2_10_e_b] / chess_char_5_diy1_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_4_26_b / chess_char_3_16_b[chess_item_3_02_e_a+chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_3_13_e_a] / chess_char_3_14_b[chess_item_2_10_e_b+chess_item_1_01_e_a]"
+        },
+        {
+          "seed": 9500003,
+          "band": "band_bond",
+          "hcl": true,
+          "hc_sec": 129.5,
+          "shaping": {
+            "sira": 4.018,
+            "mult": 0.076,
+            "carry": 0.32,
+            "thresh": 0.051,
+            "bench": 0.413,
+            "noact": 0.623,
+            "total": 5.502
+          },
+          "bonds": "preciShip(3人/T2/152层), suntShip(5人/T2/0层), skillfulShip(3人/T1/219层), 叙拉古(3人/T1/72层), docShip(2人/T1/25层), arcaneShip(2人/T1/20层), 奇迹(0人/T0/77层)",
+          "board": "chess_char_5_12_b / chess_char_3_16_b[chess_item_3_02_e_b+chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_4_13_e_a+chess_item_3_13_e_b] / chess_char_5_06_b / chess_char_5_18_a / chess_char_4_26_a / chess_char_6_06_a[chess_item_3_02_e_a+chess_item_3_02_e_b] / chess_char_3_14_b"
+        }
+      ],
+      "elapsed_sec": 15.0,
+      "errors": 0,
+      "pro": {
+        "sira6_n": 0,
+        "sira200_n": 1,
+        "sira300_n": 0,
+        "sira_max": 269,
+        "inv_act_pct": 1.6,
+        "inv100_n": 0,
+        "inv_max": 24,
+        "gold_suz_n": 12,
+        "gold_lap_n": 0,
+        "kj_rendong_n": 0,
+        "sira_degen_n": 0,
+        "muel_n": 3,
+        "aosta_n": 17,
+        "yera_n": 0,
+        "closure_n": 10,
+        "saria_n": 1,
+        "tin_n": 0,
+        "morph_n": 20
+      }
+    },
+    "solo1x_bonus": {
+      "n": 128,
+      "dead_pct": 7.03,
+      "fa_pct": 86.72,
+      "hid_pct": 85.94,
+      "hcl_pct": 67.97,
+      "hc_dmg_pct": 78.32,
+      "hc_dmg_max_pct": 100.0,
+      "hc_sec_mean": 55.99,
+      "hc_sec_median": 50.77,
+      "hc_sec_min": 14.3,
+      "shaping_mean": 1.262,
+      "sira3_pct": 15.62,
+      "sira6_pct": 0.0,
+      "kj3_pct": 3.12,
+      "vic3_pct": 0.0,
+      "carry_pct": 33.59,
+      "noact_pct": 7.03,
+      "swift229_pct": 0.0,
+      "indom205_pct": 0.0,
+      "inv_pct": 1.56,
+      "layers_mean": {
+        "叙拉古": 17.4,
+        "谢拉格": 10.1,
+        "维多利亚": 2.5,
+        "迅捷": 7.5
+      },
+      "layers_max": {
+        "叙拉古": 143,
+        "谢拉格": 49,
+        "维多利亚": 24,
+        "迅捷": 79
+      },
+      "ops_pct": {
+        "贝洛内": 0.0,
+        "忍冬": 0.78,
+        "斥罪": 2.34,
+        "异拉": 17.19,
+        "锏": 8.59,
+        "魔王": 11.72
+      },
+      "by_band": {
+        "band_bonus": {
+          "n": 128,
+          "fa_pct": 86.7,
+          "hcl_pct": 68.0,
+          "hc_dmg_pct": 78.3,
+          "hc_sec_mean": 55.99
+        }
+      },
+      "top5": [
+        {
+          "seed": 9520089,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 80.4,
+          "shaping": {
+            "sira": 5.642,
+            "mult": 0.126,
+            "carry": 0.32,
+            "thresh": 0.361,
+            "bench": 0.064,
+            "noact": 0.783,
+            "total": 7.295
+          },
+          "bonds": "preciShip(4人/T2/223层), arcaneShip(3人/T2/98层), suntShip(6人/T2/0层), skillfulShip(2人/T1/133层), 叙拉古(5人/T1/103层), docShip(2人/T1/0层)",
+          "board": "chess_char_3_14_b[chess_item_1_01_e_a+chess_item_2_10_e_a] / chess_char_6_08_a[chess_item_3_02_e_b+chess_item_6_03_e_a] / chess_char_2_14_b[chess_item_3_13_e_b+chess_item_3_13_e_a] / chess_char_5_12_a / chess_char_4_18_b[chess_item_4_02_e_a] / chess_char_4_26_b / chess_char_6_06_a[chess_item_3_07_e_a+chess_item_6_03_e_a] / chess_char_3_13_b[chess_item_1_02_e_a+chess_item_4_10_e_b] / chess_char_2_08_b"
+        },
+        {
+          "seed": 9520086,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 30.9,
+          "shaping": {
+            "sira": 5.23,
+            "mult": 0.875,
+            "carry": 0.64,
+            "thresh": 0.0,
+            "bench": 0.263,
+            "noact": 0.0,
+            "total": 7.007
+          },
+          "bonds": "preciShip(3人/T2/393层), arcaneShip(4人/T2/290层), suntShip(5人/T2/0层), 叙拉古(4人/T1/143层), skillfulShip(2人/T1/57层), docShip(2人/T1/3层), 调和(1人/T1/0层)",
+          "board": "chess_char_5_12_a[chess_item_2_10_e_a] / chess_char_4_18_b / chess_char_2_14_b[chess_item_3_07_e_b+chess_item_6_03_e_a] / chess_char_6_08_b[chess_item_5_07_e_a+chess_item_3_02_e_b] / chess_char_4_26_b[chess_item_5_11_e_a] / chess_char_3_14_b[chess_item_2_10_e_b] / chess_char_6_06_a[chess_item_3_02_e_a] / chess_char_6_12_a"
+        },
+        {
+          "seed": 9520064,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 99.17,
+          "shaping": {
+            "sira": 3.889,
+            "mult": 0.0,
+            "carry": 0.64,
+            "thresh": 0.049,
+            "bench": 0.727,
+            "noact": 0.0,
+            "total": 5.304
+          },
+          "bonds": "preciShip(3人/T2/364层), skillfulShip(3人/T1/230层), arcaneShip(2人/T1/151层), 叙拉古(3人/T1/54层), docShip(2人/T1/8层), suntShip(3人/T1/0层), 奇迹(0人/T0/57层)",
+          "board": "chess_char_5_12_a / chess_char_4_26_a[chess_item_2_10_e_b] / chess_char_6_06_a[chess_item_3_02_e_a+chess_item_4_13_e_a] / chess_char_3_16_b[chess_item_2_10_e_b+chess_item_3_02_e_b] / chess_char_2_14_b[chess_item_3_02_e_b] / chess_char_5_12_a[chess_item_3_07_e_a] / chess_char_4_18_b[chess_item_6_03_e_a+chess_item_2_10_e_b] / chess_char_4_16_a[chess_item_1_01_e_a]"
+        },
+        {
+          "seed": 9520055,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 18.97,
+          "shaping": {
+            "sira": 3.608,
+            "mult": 0.184,
+            "carry": 0.32,
+            "thresh": 0.186,
+            "bench": 0.22,
+            "noact": 0.782,
+            "total": 5.299
+          },
+          "bonds": "preciShip(3人/T2/296层), arcaneShip(4人/T2/233层), suntShip(6人/T2/0层), skillfulShip(2人/T1/158层), 叙拉古(3人/T1/15层), docShip(2人/T1/6层)",
+          "board": "chess_char_6_08_b[chess_item_3_02_e_b+chess_item_3_02_e_a] / chess_char_2_14_b[chess_item_3_07_e_a+chess_item_6_03_e_a] / chess_char_5_12_b[chess_item_3_02_e_b+chess_item_2_09_e_a] / chess_char_3_14_b[chess_item_3_02_e_b+chess_item_3_13_e_a] / chess_char_6_06_a[chess_item_1_01_e_a+chess_item_2_10_e_b] / chess_char_4_18_b[chess_item_2_10_e_b+chess_item_2_10_e_b] / chess_char_4_26_b"
+        },
+        {
+          "seed": 9520030,
+          "band": "band_bonus",
+          "hcl": true,
+          "hc_sec": 80.37,
+          "shaping": {
+            "sira": 3.752,
+            "mult": 0.0,
+            "carry": 0.32,
+            "thresh": 0.0,
+            "bench": 0.638,
+            "noact": 0.558,
+            "total": 5.268
+          },
+          "bonds": "preciShip(3人/T2/314层), deputShip(3人/T2/226层), suntShip(5人/T2/0层), skillfulShip(3人/T1/290层), arcaneShip(2人/T1/54层), docShip(2人/T1/36层), 叙拉古(3人/T1/35层)",
+          "board": "chess_char_4_16_a / chess_char_4_26_b / chess_char_5_12_b[chess_item_2_10_e_a+chess_item_6_03_e_a] / chess_char_6_20_a[chess_item_4_02_e_a] / chess_char_5_15_b[chess_item_4_13_e_a+chess_item_2_09_e_a] / chess_char_6_16_a[chess_item_6_03_e_a+chess_item_3_02_e_b] / chess_char_4_20_b / chess_char_3_14_b[chess_item_3_07_e_a+chess_item_6_03_e_a]"
+        }
+      ],
+      "elapsed_sec": 13.8,
+      "errors": 0,
+      "pro": {
+        "sira6_n": 0,
+        "sira200_n": 0,
+        "sira300_n": 0,
+        "sira_max": 143,
+        "inv_act_pct": 1.6,
+        "inv100_n": 0,
+        "inv_max": 60,
+        "gold_suz_n": 11,
+        "gold_lap_n": 1,
+        "kj_rendong_n": 0,
+        "sira_degen_n": 0,
+        "muel_n": 2,
+        "aosta_n": 4,
+        "yera_n": 0,
+        "closure_n": 12,
+        "saria_n": 1,
+        "tin_n": 0,
+        "morph_n": 54
+      }
+    }
+  }
+}

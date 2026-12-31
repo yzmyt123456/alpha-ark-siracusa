@@ -1413,12 +1413,15 @@ fn core_bias(g: &Game) -> Option<(crate::data::BId, f32)> {
     Some((g.d.bid(b)?, *x))
 }
 
-/// ECON_SIRA_TEACHER=<strength> (default 0 = off): Grandmaster v2 Siracusa + Investor + Kjerag/Victoria teacher.
-/// Encodes pro-player 4p Abyss s3 engines:
-///   1. Investor (投资人) engine to 100+ layers (3x on-gain!): 锡人 buy/sell + 铃兰/指令 trigger + 可露希尔 + 塞雷娅 link + 老鲤/凛御银灰/山 bench activation
-///   2. 6-Siracusa stealth breakpoint (6 叙拉古隐匿质变) + 金铃兰 (triggers front 2 tiles!)
-///   3. 谢转忍冬精2 (忍冬★ + 变形同构体 + 谢拉格不融冰) + 叙拉古转锏精2 (锏★ + 变形同构体 + 叙拉古正装)
-///   4. Multi-multiplier carries: 贝洛内 / 斥罪 / 异拉 / 锏 / 魔王 + 谢拉格/维多利亚/迅捷229
+/// ECON_SIRA_TEACHER=<strength> (default 0 = off): Grandmaster v2.2 Siracusa + Investor + Kjerag/Victoria teacher.
+/// Encodes pro-player 4p Abyss s3 engines (paired with ECON_AUTO_FACE=1):
+///   1. 二本叙 economy & pacing: R1-R6 stay low-tier to grab 复奏 + 奥斯塔 (free-refresh loop) + 精打细算玩偶 + 拉普兰德 + 锡人;
+///      R7-R8 jump to L4 for 6-Siracusa; R9-R11 jump to L5/L6 for 金铃兰 / 缪尔赛思 / 锏 / 金异拉 / 魔王 / 可露希尔 / 塞雷娅.
+///   2. Investor (投资人) engine to 100L (3x on-gain cap!): 锡人 + 可露希尔 + 塞雷娅 + 老鲤/凛御银灰/山 bench activation.
+///      Post-100L: stop investing in 锡人/可露希尔; 塞雷娅 pivots to copying 魔王 / 安洁莉娜.
+///   3. Transfer printing: 缪尔赛思 (变形同构体 printer) + 耶拉 (谢拉格不融冰 printer) triggered by 铃兰/御守之力 x Investor 3x!
+///   4. Core Gold Chase: 金铃兰 (front 2 tiles!) + 谢转忍冬精2 + 叙拉古转锏精2 + 金异拉 (team-wide Siracusa kill stacking!).
+///   5. Multi-multiplier carries: 贝洛内 / 斥罪 / 异拉 / 锏 / 魔王 + 谢拉格/维多利亚/迅捷229.
 fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
     static STRENGTH: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
     let s = *STRENGTH.get_or_init(|| std::env::var("ECON_SIRA_TEACHER").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0.0));
@@ -1427,6 +1430,8 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
     let is_morph = |id: &str| -> bool { id.starts_with("chess_item_6_03_e_") };
     let is_kjerag_ice = |id: &str| -> bool { id.starts_with("chess_item_4_10_e_") };
     let is_sira_suit = |id: &str| -> bool { id.starts_with("chess_item_3_01_e_") };
+    let is_econ_doll = |id: &str| -> bool { id.starts_with("chess_item_2_05_e_") }; // 精打细算玩偶 (+1/+2 gold/round forever!)
+    let is_quick_doll = |id: &str| -> bool { id.starts_with("chess_item_2_07_e_") }; // 见钱眼开玩偶
     let is_vic_hammer = |id: &str| -> bool {
         id.starts_with("chess_item_1_01_e_") || id.starts_with("chess_item_2_03_e_")
             || id.starts_with("chess_item_3_08_e_") || id.starts_with("chess_item_3_09_e_")
@@ -1464,14 +1469,18 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
     let mut sira_board_bases: Vec<u16> = Vec::new();
     let mut inv_bases: Vec<u16> = Vec::new();
     let mut has_closure = false;
-    let mut has_suzuran = false;
+    let mut has_theresa_or_ang = false;
+    let mut morph_equipped_cnt: usize = 0;
+    let mut ice_equipped_cnt: usize = 0;
     for (_, p) in &g.board.v {
         if matches!(p.kind, crate::game::Kind::Chess) {
+            if p.items.iter().any(|x| g.d.items.get(x.id as usize).is_some_and(|xi| is_morph(&xi.id))) { morph_equipped_cnt += 1; }
+            if p.items.iter().any(|x| g.d.items.get(x.id as usize).is_some_and(|xi| is_kjerag_ice(&xi.id))) { ice_equipped_cnt += 1; }
             if let Some(ch) = g.d.chess.get(p.id as usize) {
                 owned_base.push(ch.base);
                 if ch.is_golden { owned_golden_base.push(ch.base); }
                 if ch.id.starts_with("chess_char_5_21_") { has_closure = true; }
-                if ch.id.starts_with("chess_char_5_12_") { has_suzuran = true; }
+                if ch.id.starts_with("chess_char_6_12_") || ch.id.starts_with("chess_char_4_25_") { has_theresa_or_ang = true; }
                 if b_sira.is_some_and(|b| ch.bonds.contains(&b)) {
                     if !sira_bases.contains(&ch.base) { sira_bases.push(ch.base); }
                     if !sira_board_bases.contains(&ch.base) { sira_board_bases.push(ch.base); }
@@ -1489,7 +1498,7 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                 owned_base.push(ch.base);
                 if ch.is_golden { owned_golden_base.push(ch.base); }
                 if ch.id.starts_with("chess_char_5_21_") { has_closure = true; }
-                if ch.id.starts_with("chess_char_5_12_") { has_suzuran = true; }
+                if ch.id.starts_with("chess_char_6_12_") || ch.id.starts_with("chess_char_4_25_") { has_theresa_or_ang = true; }
                 if b_sira.is_some_and(|b| ch.bonds.contains(&b)) {
                     if !sira_bases.contains(&ch.base) { sira_bases.push(ch.base); }
                     if !sira_board_bases.contains(&ch.base) { bench_has_new_sira = true; }
@@ -1502,6 +1511,9 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
     }
     let need_sira6 = sira_board_bases.len() < 6;
     let need_inv_act = inv_bases.len() < 3 && need_inv;
+    let inv_active = inv_bases.len() >= 3;
+    let need_morph = morph_equipped_cnt < 3;
+    let need_ice = ice_equipped_cnt < 2;
     let bench_full = g.hand.iter().all(|x| x.is_some());
 
     let piece_has_item = |p: &crate::game::Piece, pred: &dyn Fn(&str) -> bool| -> bool {
@@ -1509,10 +1521,13 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
     };
     let is_protected_non_sira = |id: &str| -> bool {
         id.starts_with("chess_char_6_14_") || id.starts_with("chess_char_6_12_")
+            || id.starts_with("chess_char_6_19_") // 缪尔赛思 (变形同构体 printer!)
+            || id.starts_with("chess_char_3_08_") // 耶拉 (谢拉格不融冰 printer!)
             || id.starts_with("chess_char_5_21_") || id.starts_with("chess_char_5_17_")
             || id.starts_with("chess_char_5_08_") || id.starts_with("chess_char_5_19_")
             || id.starts_with("chess_char_4_19_") || id.starts_with("chess_char_2_15_")
             || id.starts_with("chess_char_2_10_") || id.starts_with("chess_char_5_07_")
+            || id.starts_with("chess_char_4_15_") // 白铁 (equip upgrader)
     };
 
     let op_score = |cid: u16, for_buy: bool| -> f32 {
@@ -1523,31 +1538,50 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
         let is_gold_done = owned_golden_base.contains(&ch.base);
         let mut sc: f32 = 0.0;
 
-        // 1. Core Triad: 金铃兰 + 忍冬精2 + 锏精2 (always chase golden!)
+        // 1. Core Gold Chase: 金铃兰 + 忍冬精2 + 锏精2 + 金异拉 (team-wide kill stacker!) + 缪尔赛思 (morph printer!)
         if id.starts_with("chess_char_5_12_") {
-            sc += if is_gold_done && for_buy { 0.3 } else { 3.2 }; // 铃兰 (gold triggers front 2 tiles!)
+            sc += if is_gold_done && for_buy { 0.3 } else { 3.4 }; // 铃兰 (gold triggers front 2 tiles!)
         } else if id.starts_with("chess_char_6_14_") {
-            sc += if is_gold_done && for_buy { 0.4 } else { 3.2 }; // 锏 (叙拉古转锏精2!)
+            sc += if is_gold_done && for_buy { 0.4 } else { 3.3 }; // 锏 (叙拉古转锏精2!)
         } else if id.starts_with("chess_char_3_13_") {
-            sc += if is_gold_done && for_buy { 0.4 } else { 3.0 }; // 忍冬 (谢转忍冬精2!)
+            sc += if is_gold_done && for_buy { 0.4 } else { 3.2 }; // 忍冬 (谢转忍冬精2!)
+        } else if id.starts_with("chess_char_6_06_") {
+            sc += if is_gold_done && for_buy { 0.5 } else { 3.1 }; // 荒芜拉普兰德 (金异拉全体叙拉古击杀+4!)
+        } else if id.starts_with("chess_char_6_19_") {
+            sc += if need_morph { if copies == 0 { 3.4 } else if !is_gold_done { 2.5 } else { 0.4 } } else { 0.3 }; // 缪尔赛思!
         }
-        // 2. Investor (投资人) engine: hard-push 3 unique Investor units (bench counts!) + 锡人 loop + 可露希尔+塞雷娅
+        // 2. 二本叙 refresh/ice engines: 奥斯塔 (free refresh loop) + 复奏 (bench first-refresh stacker) + 耶拉 (ice printer) + 安洁莉娜
+        else if id.starts_with("chess_char_2_08_") {
+            sc += if copies == 0 { 2.9 } else if !is_gold_done && (g.round <= 11 || inv_active) { 1.9 } else { 0.3 }; // 奥斯塔!
+        } else if id.starts_with("chess_char_2_07_") {
+            sc += if g.round <= 8 { if copies == 0 { 2.8 } else if !is_gold_done { 2.0 } else { 0.3 } } else if copies == 0 && need_sira6 { 2.0 } else { 0.4 }; // 复奏!
+        } else if id.starts_with("chess_char_3_08_") {
+            sc += if need_ice { if copies == 0 { 2.6 } else if !is_gold_done { 1.5 } else { 0.3 } } else { 0.3 }; // 耶拉!
+        } else if id.starts_with("chess_char_4_25_") {
+            sc += if is_gold_done && for_buy { 0.3 } else { 2.4 }; // 安洁莉娜!
+        }
+        // 3. Investor (投资人) engine: hard-push 3 unique Investor units (bench counts!) + 锡人 loop + 可露希尔+塞雷娅
         else if id.starts_with("chess_char_2_15_") {
-            sc += if need_inv { if copies == 0 { 3.3 } else if for_buy { 2.4 } else { 1.0 } } else { 0.1 };
+            sc += if need_inv { if copies == 0 { 3.3 } else if for_buy { 2.4 } else { 1.0 } } else { 0.1 }; // 锡人
         } else if id.starts_with("chess_char_5_21_") {
-            sc += if need_inv { if copies == 0 { 3.4 } else { 2.4 } } else { 0.4 }; // 可露希尔
+            sc += if need_inv { if copies == 0 { 3.4 } else { 2.4 } } else { 0.2 }; // 可露希尔
         } else if id.starts_with("chess_char_5_17_") {
-            sc += if need_inv && has_closure { 2.8 } else if need_inv { 1.6 } else { 0.2 }; // 塞雷娅
+            // 塞雷娅: copies 可露希尔 pre-100L, then pivots to copying 魔王 / 安洁莉娜 post-100L!
+            sc += if need_inv && has_closure { 3.0 } else if has_theresa_or_ang { 2.3 } else if need_inv { 1.8 } else { 0.3 };
         } else if id.starts_with("chess_char_5_08_") {
-            sc += if need_inv_act && copies == 0 { 3.3 } else if need_inv { 2.2 } else { 1.3 }; // 凛御银灰 (谢拉格+投资人)
+            sc += if need_inv_act && copies == 0 { 3.3 } else if need_inv { 2.2 } else { 1.4 }; // 凛御银灰
         } else if id.starts_with("chess_char_5_19_") || id.starts_with("chess_char_4_19_") {
-            sc += if need_inv_act && copies == 0 { 3.3 } else if need_inv && copies == 0 { 2.0 } else { 0.1 }; // 老鲤 / 山 (0格场下激活投资人!)
+            sc += if need_inv_act && copies == 0 { 3.3 } else if need_inv && copies == 0 { 2.0 } else { 0.1 }; // 老鲤 / 山
         }
-        // 3. Siracusa & multi-multiplier carries
-        else if id.starts_with("chess_char_5_13_") || id.starts_with("chess_char_6_06_") || id.starts_with("chess_char_6_12_") {
-            sc += 2.2; // 贝洛内 / 异拉 / 魔王
+        // 4. Siracusa & multi-multiplier carries
+        else if id.starts_with("chess_char_5_13_") || id.starts_with("chess_char_6_12_") {
+            sc += if is_gold_done && for_buy { 0.5 } else { 2.5 }; // 贝洛内 / 魔王
         } else if id.starts_with("chess_char_4_16_") || id.starts_with("chess_char_2_10_") || id.starts_with("chess_char_5_07_") {
-            sc += 1.6; // 斥罪 / 哈洛德 / 圣聆初雪
+            sc += 1.7; // 斥罪 / 哈洛德 / 圣聆初雪
+        } else if id.starts_with("chess_char_4_15_") {
+            sc += if copies == 0 && g.round >= 7 { 1.3 } else { 0.2 }; // 白铁 (upgrade equip to golden)
+        } else if id.starts_with("chess_char_1_18_") {
+            sc += if g.round <= 6 { 1.9 } else if need_sira6 && copies == 0 { 2.0 } else { 0.4 }; // 拉普兰德 (+3/+6 Siracusa on gain)
         }
 
         // Bond contributions
@@ -1555,7 +1589,7 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
             if copies == 0 && need_sira6 { sc += 2.6; }
             else if !sira_board_bases.contains(&ch.base) && need_sira6 { sc += 1.8; }
             else if tier >= 3 { sc += 0.85; }
-            else if g.round <= 6 { sc += 0.5; }
+            else if g.round <= 6 { sc += 0.6; }
         }
         if b_kj.is_some_and(|b| ch.bonds.contains(&b)) {
             sc += if copies == 0 { 0.7 } else if tier >= 4 { 0.5 } else { 0.1 };
@@ -1565,12 +1599,15 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
         }
         if need_sw && b_sw.is_some_and(|b| ch.bonds.contains(&b)) { sc += 0.3; }
         if need_in && b_in.is_some_and(|b| ch.bonds.contains(&b)) { sc += 0.2; }
-        if b_mani.is_some_and(|b| ch.bonds.contains(&b)) { sc += 0.6; }
+        if b_mani.is_some_and(|b| ch.bonds.contains(&b)) { sc += 0.7; }
 
-        if for_buy && g.round >= 8 && tier <= 2 && copies >= 1 && !id.starts_with("chess_char_2_15_") && !id.starts_with("chess_char_2_10_") {
+        if for_buy && g.round >= 9 && tier <= 2 && copies >= 1
+            && !id.starts_with("chess_char_2_15_") && !id.starts_with("chess_char_2_10_")
+            && !id.starts_with("chess_char_2_08_") && !id.starts_with("chess_char_2_07_")
+        {
             sc *= 0.25;
         }
-        sc.min(3.5)
+        sc.min(3.6)
     };
 
     for (k, c) in cands.iter().enumerate() {
@@ -1583,14 +1620,17 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                             if sc > 0.0 {
                                 let mult = if bench_full { 0.4 } else { 0.9 };
                                 logits[k] += s * mult * sc;
-                            } else {
-                                logits[k] -= s * 0.8;
+                            } else if g.round >= 5 {
+                                // Early rounds R1-R4: don't overly punish generic frontline/healer survival cards!
+                                logits[k] -= s * 0.75;
                             }
                         }
                         crate::game::Kind::Item => {
                             if let Some(it) = g.d.items.get(slot.id as usize) {
-                                if is_morph(&it.id) { logits[k] += s * 2.5; }
-                                else if is_sira_suit(&it.id) || is_kjerag_ice(&it.id) { logits[k] += s * 1.8; }
+                                if is_morph(&it.id) { logits[k] += s * 2.8; }
+                                else if is_econ_doll(&it.id) && g.round <= 9 { logits[k] += s * 2.6; }
+                                else if is_quick_doll(&it.id) && g.round <= 11 { logits[k] += s * 1.4; }
+                                else if is_sira_suit(&it.id) || is_kjerag_ice(&it.id) { logits[k] += s * 1.9; }
                                 else if is_transfer_item(&it.id) { logits[k] += s * 0.8; }
                             }
                         }
@@ -1603,12 +1643,14 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                     match slot.kind {
                         crate::game::Kind::Chess => {
                             let sc = op_score(slot.id, true);
-                            if sc > 0.0 { logits[k] += s * 1.05 * sc; } else { logits[k] -= s * 0.7; }
+                            if sc > 0.0 { logits[k] += s * 1.05 * sc; } else if g.round >= 5 { logits[k] -= s * 0.65; }
                         }
                         crate::game::Kind::Item => {
                             if let Some(it) = g.d.items.get(slot.id as usize) {
-                                if is_morph(&it.id) { logits[k] += s * 2.6; }
-                                else if is_sira_suit(&it.id) || is_kjerag_ice(&it.id) { logits[k] += s * 1.9; }
+                                if is_morph(&it.id) { logits[k] += s * 2.9; }
+                                else if is_econ_doll(&it.id) && g.round <= 9 { logits[k] += s * 2.7; }
+                                else if is_quick_doll(&it.id) && g.round <= 11 { logits[k] += s * 1.5; }
+                                else if is_sira_suit(&it.id) || is_kjerag_ice(&it.id) { logits[k] += s * 2.0; }
                                 else if is_transfer_item(&it.id) { logits[k] += s * 0.9; }
                             }
                         }
@@ -1616,8 +1658,28 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                     }
                 }
             }
+            crate::econ::cands::Act::Refresh => {
+                // Always burn free refreshes from 奥斯塔 / 奇迹 / 灵知; in 二本叙 (R2-R6 at L2) roll for 复奏/奥斯塔/锡人/玩偶!
+                if g.shop.free_refreshes > 0 {
+                    logits[k] += s * 1.8;
+                } else if g.round >= 2 && g.round <= 6 && g.shop.level == 2 && g.rc.refreshes == 0 {
+                    logits[k] += s * 0.8;
+                }
+            }
             crate::econ::cands::Act::Level => {
-                if g.round >= 4 { logits[k] += s * 0.65; }
+                // 二本叙 pacing: R2-R5 stay at L2 (stabilize HP + roll Fuzou/Aosta/TinMan/Doll), R6->L3, R7-8->L4 (6-Sira), R9-11->L5/L6!
+                let lv = g.shop.level;
+                if g.round >= 2 && lv < 2 {
+                    logits[k] += s * 0.9;
+                } else if g.round >= 3 && g.round <= 5 && lv == 2 {
+                    logits[k] -= s * 0.8; // Hold L2 for 二本叙 econ & survival!
+                } else if g.round >= 7 && lv < 4 {
+                    logits[k] += s * 1.1; // Jump to L4 for 6-Siracusa!
+                } else if g.round >= 9 && lv < 5 {
+                    logits[k] += s * 1.2; // Jump to L5 for 铃兰 / 可露希尔 / 塞雷娅 / 贝洛内!
+                } else if g.round >= 11 && lv < 6 {
+                    logits[k] += s * 1.0; // Jump to L6 for 缪尔赛思 / 锏 / 金异拉 / 魔王!
+                }
             }
             crate::econ::cands::Act::Field(u) => {
                 if let Some(p) = g.piece(*u) {
@@ -1645,6 +1707,8 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                                 logits[k] += s * 1.6; // Free a board slot for a unique Siracusa sitting on bench!
                             } else if (ch.id.starts_with("chess_char_5_19_") || ch.id.starts_with("chess_char_4_19_")) && need_inv {
                                 logits[k] += s * 0.8; // 老鲤/山 activate Investor from bench with 0 board slots!
+                            } else if ch.id.starts_with("chess_char_2_07_") && !need_sira6 {
+                                logits[k] += s * 0.6; // 复奏 still triggers from bench once 6-Sira is fielded!
                             }
                         }
                     }
@@ -1659,7 +1723,7 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                             let is_inv = b_inv.is_some_and(|b| ch.bonds.contains(&b));
                             let is_sira = b_sira.is_some_and(|b| ch.bonds.contains(&b));
                             if id.starts_with("chess_char_2_15_") {
-                                // Tin Man: NEVER sell last copy while need_inv_act; DO sell spare copies for buy/sell loop!
+                                // Tin Man: NEVER sell last copy while need_inv; DO sell spare copies for buy/sell loop!
                                 if need_inv && copies <= 1 {
                                     logits[k] -= s * 2.8;
                                 } else if !need_inv || copies >= 2 {
@@ -1673,9 +1737,15 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                                 let is_core = id.starts_with("chess_char_5_12_") || id.starts_with("chess_char_6_14_")
                                     || id.starts_with("chess_char_3_13_") || id.starts_with("chess_char_5_13_")
                                     || id.starts_with("chess_char_6_06_") || id.starts_with("chess_char_4_16_")
-                                    || id.starts_with("chess_char_6_12_") || (need_inv && (id.starts_with("chess_char_5_21_") || id.starts_with("chess_char_5_17_")));
+                                    || id.starts_with("chess_char_6_12_") || id.starts_with("chess_char_4_25_")
+                                    || (need_morph && id.starts_with("chess_char_6_19_"))
+                                    || (need_ice && id.starts_with("chess_char_3_08_"))
+                                    || (id.starts_with("chess_char_2_08_") && copies <= 1)
+                                    || (id.starts_with("chess_char_2_07_") && g.round <= 9 && copies <= 1)
+                                    || (need_inv && id.starts_with("chess_char_5_21_"))
+                                    || ((need_inv || has_theresa_or_ang) && id.starts_with("chess_char_5_17_"));
                                 if is_core {
-                                    logits[k] -= s * 2.2;
+                                    logits[k] -= s * 2.4;
                                 } else if !is_sira && !is_protected_non_sira(id) && g.round >= 7 && need_sira6 {
                                     logits[k] += s * 0.7; // Clear off-archetype units late game to fund 6-Sira + Investor!
                                 }
@@ -1694,47 +1764,21 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                         let is_carry = tid.starts_with("chess_char_5_13_") || tid.starts_with("chess_char_6_06_")
                             || tid.starts_with("chess_char_4_16_") || tid.starts_with("chess_char_3_14_")
                             || tid.starts_with("chess_char_2_10_");
-                        if is_morph(&it.id) && !has_morph {
-                            if is_degen || is_suz_alt { logits[k] += s * 2.8; }
-                            else if is_carry { logits[k] += s * 2.0; }
+                        if is_econ_doll(&it.id) || is_quick_doll(&it.id) {
+                            logits[k] += s * 3.5; // Consume econ dolls immediately to print gold!
+                        } else if is_morph(&it.id) && !has_morph {
+                            if is_degen || is_suz_alt { logits[k] += s * 3.0; }
+                            else if is_carry { logits[k] += s * 2.2; }
                         } else if is_sira_suit(&it.id) {
                             // 叙拉古转锏精2!
-                            if is_degen { logits[k] += s * if has_morph { 3.4 } else { 2.0 }; }
+                            if is_degen { logits[k] += s * if has_morph { 3.5 } else { 2.0 }; }
                             else if is_carry { logits[k] += s * if has_morph { 1.6 } else { 0.6 }; }
                         } else if is_kjerag_ice(&it.id) {
                             // 谢转忍冬精2 & 谢转贝洛内/异拉!
-                            if is_suz_alt { logits[k] += s * if has_morph { 3.4 } else { 2.0 }; }
-                            else if is_carry { logits[k] += s * if has_morph { 2.6 } else { 1.2 }; }
+                            if is_suz_alt { logits[k] += s * if has_morph { 3.5 } else { 2.0 }; }
+                            else if is_carry { logits[k] += s * if has_morph { 2.7 } else { 1.2 }; }
                         } else if is_transfer_item(&it.id) && (is_degen || is_suz_alt || is_carry) {
                             logits[k] += s * if has_morph { 2.2 } else { 0.8 };
-                        }
-                    }
-                }
-            }
-            crate::econ::cands::Act::Link(su, tu) => {
-                if let (Some(sp), Some(tp)) = (g.piece(*su), g.piece(*tu)) {
-                    if let (Some(sch), Some(tch)) = (g.d.chess.get(sp.id as usize), g.d.chess.get(tp.id as usize)) {
-                        let sid = sch.id.as_str();
-                        let tid = tch.id.as_str();
-                        // 塞雷娅 -> 可露希尔 (double Investor stacking!)
-                        if sid.starts_with("chess_char_5_17_") && tid.starts_with("chess_char_5_21_") && need_inv {
-                            logits[k] += s * 2.8;
-                        }
-                        // 铃兰 -> 叙拉古转锏 / 谢转忍冬 / 锏 / 忍冬 / 锡人!
-                        if sid.starts_with("chess_char_5_12_") {
-                            let has_morph = piece_has_item(tp, &is_morph);
-                            let gold_bonus: f32 = if tch.is_golden { 0.6 } else { 0.0 };
-                            if (tid.starts_with("chess_char_6_14_") && has_morph && piece_has_item(tp, &is_sira_suit))
-                                || (tid.starts_with("chess_char_3_13_") && has_morph && piece_has_item(tp, &is_kjerag_ice))
-                            {
-                                logits[k] += s * (3.2 + gold_bonus);
-                            } else if tid.starts_with("chess_char_6_14_") || tid.starts_with("chess_char_3_13_") {
-                                logits[k] += s * (2.4 + gold_bonus);
-                            } else if tid.starts_with("chess_char_2_15_") && need_inv {
-                                logits[k] += s * (2.2 + gold_bonus);
-                            } else if tid.starts_with("chess_char_2_10_") {
-                                logits[k] += s * 1.6;
-                            }
                         }
                     }
                 }
@@ -1748,15 +1792,19 @@ fn apply_sira_teacher(g: &Game, cands: &[Cand], logits: &mut [f32]) {
                         if (id.starts_with("chess_char_6_14_") && has_morph && piece_has_item(p, &is_sira_suit))
                             || (id.starts_with("chess_char_3_13_") && has_morph && piece_has_item(p, &is_kjerag_ice))
                         {
-                            logits[k] += s * (3.0 + gold_bonus);
+                            logits[k] += s * (3.2 + gold_bonus);
+                        } else if id.starts_with("chess_char_6_19_") && need_morph {
+                            logits[k] += s * (3.1 + gold_bonus); // 御守之力 -> 缪尔赛思批发变形同构体!
                         } else if id.starts_with("chess_char_6_14_") || id.starts_with("chess_char_3_13_") {
-                            logits[k] += s * (2.4 + gold_bonus);
+                            logits[k] += s * (2.6 + gold_bonus);
                         } else if id.starts_with("chess_char_2_15_") && need_inv {
-                            logits[k] += s * (2.4 + gold_bonus);
-                        } else if id.starts_with("chess_char_2_10_") || id.starts_with("chess_char_6_06_")
-                            || id.starts_with("chess_char_5_13_") || id.starts_with("chess_char_1_18_")
-                        {
-                            logits[k] += s * 1.5;
+                            logits[k] += s * (2.5 + gold_bonus); // 御守之力 -> 锡人冲投资人 100L!
+                        } else if id.starts_with("chess_char_2_08_") {
+                            logits[k] += s * (2.5 + gold_bonus); // 御守之力 -> 奥斯塔免费刷新电表倒转!
+                        } else if id.starts_with("chess_char_3_08_") && need_ice {
+                            logits[k] += s * (2.1 + gold_bonus); // 御守之力 -> 耶拉批发不融冰!
+                        } else if id.starts_with("chess_char_2_10_") || id.starts_with("chess_char_1_18_") {
+                            logits[k] += s * 1.6;
                         }
                     }
                 }
