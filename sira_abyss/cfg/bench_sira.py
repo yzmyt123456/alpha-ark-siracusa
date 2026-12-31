@@ -71,8 +71,13 @@ def run_suite(sock, net_path, out_dir, boss_json, buffs_json, cur_json, games, s
         "ECON_LINEUP14": "1",
         "ECON_POTENTIAL": "1",
         "ECON_CULTIVATE": "6=3,*=0",
-        "ECON_GEN_RS": os.path.join(ROOT, "models/placement-v0.2.0.genrs"),
-        "ECON_GEN_MODE": "b",
+        "ECON_GEN_RS": os.environ.get(
+            "ECON_GEN_RS",
+            os.path.join(ROOT, "models/placement-v0.3.0.genrs")
+            if os.path.exists(os.path.join(ROOT, "models/placement-v0.3.0.genrs"))
+            else os.path.join(ROOT, "models/placement-v0.2.0.genrs"),
+        ),
+        "ECON_GEN_MODE": os.environ.get("ECON_GEN_MODE", "b"),
         "ECON_MODE": "mode_single_20",
         "SH_BIN": os.path.join(CFG, "sh_env_sira"),
         "SH_TABLES": os.path.join(CFG, "tables_sira_v3_1_1.json"),
